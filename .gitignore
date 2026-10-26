@@ -1,0 +1,23 @@
+# Python / env
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+
+# Experiment outputs (results/ is committed, raw outputs are not)
+outputs/
+wandb/
+checkpoints/
+data/
+*.ckpt
+*.safetensors
+*.pt
+*.mp4
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
