@@ -36,7 +36,40 @@ uv run python scripts/check_env.py        # 점검
 | `scripts/smoke_smolvla.py` | `lerobot/smolvla_base` 로드, 구성요소별 파라미터 수, action chunk 1회 추론 지연, 최대 VRAM |
 | `scripts/smoke_libero.py` | LIBERO 작업 1개 생성·리셋·스텝, 시뮬레이션 Hz, 카메라 이미지를 `outputs/`에 저장 |
 
+## LeRobot CLI 실행
+
+`lerobot-eval` / `lerobot-train`을 직접 부르지 말고 래퍼로 실행한다. 래퍼가 아래 LIBERO 우회를 먼저 적용한다. 인자는 그대로 전달된다.
+
+```bash
+# 공식 LIBERO 파인튜닝 체크포인트로 closed-loop 평가 (작업 1개, 5 에피소드)
+uv run python scripts/run_lerobot.py eval --policy.path=lerobot/smolvla_libero \
+    --env.type=libero --env.task=libero_spatial --env.task_ids=[0] --rename_map=libero \
+    --eval.n_episodes=5 --eval.batch_size=1 --output_dir=outputs/eval/spatial0
+```
+
 ## 알려진 문제
+
+### Windows: 경로에 한글이 있으면 LIBERO가 안 열림
+
+`Error opening file '...\robosuite\models\assets\robots\panda\meshes\link0.stl'`이 나는데 파일은 실제로 있는 경우다. MuJoCo가 Windows에서 비ASCII 경로를 열지 못한다. 레포를 영문 경로에 clone한다(예: `C:\dev\vla-lite`). 경로를 바꿀 수 없으면 venv만 영문 경로로 둔다.
+
+```powershell
+$env:UV_PROJECT_ENVIRONMENT = "C:\venvs\vla-lite"; uv sync
+```
+
+`check_env.py`가 이 경우를 `ASCII install path` 항목으로 잡아낸다.
+
+### Windows: robosuite 1.4 import 실패
+
+robosuite 1.4는 Windows에서 그대로는 import되지 않는다. `prepare_libero()`가 설치된 robosuite에 아래 수정을 적용한다. `check_env.py`, `smoke_libero.py`, `run_lerobot.py`가 모두 이 함수를 먼저 호출한다.
+
+| 증상 | 원인 | 처리 |
+|---|---|---|
+| `No such file: C:\tmp\robosuite.log` | 로그 경로가 `/tmp`로 하드코딩됨 | `macros_private.py`로 파일 로그 끔 |
+| `Could not find module ...\robosuite\utils\mujoco.dll` | DLL을 자기 폴더에서 찾음 | `mujoco` 패키지의 DLL 복사 |
+| `invalid value for environment variable MUJOCO_GL: egl` | GPU 렌더링 기본값이 EGL을 강제 | `macros_private.py`로 끔 → glfw/WGL 렌더링(GPU 사용) |
+
+`uv sync`가 robosuite를 다시 설치하면 위 수정이 사라지지만, 다음 실행 때 자동으로 다시 적용된다.
 
 ### Windows: `WinError 4551` / `operator torchvision::nms does not exist`
 

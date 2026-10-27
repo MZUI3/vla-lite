@@ -1,10 +1,19 @@
 # vla-lite
 
-SmolVLA를 LIBERO에서 파인튜닝·해부하고, **closed-loop 성공률과 제어 주기를 함께 지키는 VLA 특화 경량화**를 실험하는 레포.
+SmolVLA를 LIBERO에서 해부하고, 그 이해를 근거로 **closed-loop 성공률과 제어 주기를 함께 지키는 VLA 특화 경량화**를 찾는 연구 레포.
 
-> VLM 기준으로 멀쩡해도 VLA 성공률은 무너질 수 있다. 어디가 왜 민감한지 밝히고, 성공률과 제어 주기를 함께 지키는 경량화를 찾는다.
+> VLA가 어디서 무엇을 계산하는지 측정하고, 그 결과로 무엇을 덜 계산해도 되는지 closed-loop로 증명한다.
 
-전체 계획은 [PLAN.md](PLAN.md).
+## 연구 질문
+
+| | 질문 | 핵심 실험 |
+|---|---|---|
+| RQ1 | 언어는 실제로 행동을 바꾸는가? | LIBERO-Goal 지시 교체·제거, action expert의 토큰 그룹별 attention·KV ablation |
+| RQ2 | 오차는 어디서 생기고 어떻게 쌓이는가? | 오프라인 오차 vs teacher-forced vs free-running, 구간별(접근·파지·이동·놓기) 민감도 |
+| RQ3 | 계산은 어디에 쓰이고, 어디를 덜 써도 되는가? | 단계별 프로파일, 구성요소 × 기법(양자화·층·토큰·flow step) 민감도 지도 |
+| RQ4 | 지연은 성공률을 얼마나 깎고, 경량화는 얼마를 되찾는가? | 지연 주입 평가, chunk 실행 전략(그대로·앙상블·RTC) |
+
+전체 계획과 방법론은 [PLAN.md](PLAN.md).
 
 ## 빠른 시작
 
@@ -12,6 +21,8 @@ SmolVLA를 LIBERO에서 파인튜닝·해부하고, **closed-loop 성공률과 �
 git clone https://github.com/MZUI3/vla-lite.git
 cd vla-lite
 ```
+
+> Windows에서는 **영문으로만 된 경로**에 clone한다(예: `C:\dev\vla-lite`). MuJoCo가 한글 경로를 열지 못한다.
 
 **Windows (PowerShell)**
 ```powershell
@@ -31,6 +42,11 @@ bash scripts/setup.sh
 uv run python scripts/check_env.py       # GPU, PyTorch, LeRobot, LIBERO, MuJoCo 렌더링 점검
 uv run python scripts/smoke_smolvla.py   # SmolVLA 로드 + 추론 지연·VRAM 측정
 uv run python scripts/smoke_libero.py    # LIBERO 환경 1개 열어서 카메라 이미지 저장
+
+# 공식 LIBERO 체크포인트로 closed-loop 평가 (LeRobot CLI는 이 래퍼로 실행, PowerShell에서는 한 줄로)
+uv run python scripts/run_lerobot.py eval --policy.path=lerobot/smolvla_libero \
+    --env.type=libero --env.task=libero_spatial --env.task_ids=[0] --rename_map=libero \
+    --eval.n_episodes=5 --eval.batch_size=1 --output_dir=outputs/eval/spatial0
 ```
 
 자세한 설치·문제 해결은 [docs/SETUP.md](docs/SETUP.md).
@@ -47,8 +63,9 @@ docs/             SmolVLA 구조 정리, 실험 노트
 
 ## 진행 상황
 
-- [ ] 1. 환경 세팅: LeRobot + LIBERO, 사전학습 SmolVLA 실행
-- [ ] 2. SmolVLA 해부: 구성요소별 지연·메모리 측정
-- [ ] 3. 파인튜닝 + 기준 성능
-- [ ] 4. VLA 특화 경량화
-- [ ] 5. 정리
+- [ ] 1. 기반: 환경, 점검 스크립트, 평가 래퍼, 프로파일러 (LIBERO 롤아웃·SmolVLA 추론 동작 확인)
+- [ ] 2. 기준선: 공식 체크포인트 4개 suite 성공률·지연, 직접 파인튜닝 재현
+- [ ] 3. 해부: RQ1 언어 경로
+- [ ] 4. 경량화 민감도: RQ3 + RQ2
+- [ ] 5. 제어 주기: RQ4
+- [ ] 6. 정리: 기술 리포트, 핵심 그래프

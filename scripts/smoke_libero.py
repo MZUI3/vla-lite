@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from vla_lite.libero_utils import ensure_libero_config
+from vla_lite.libero_utils import prepare_libero
 
-ensure_libero_config()
+prepare_libero()
 
 from lerobot.envs.libero import LiberoEnv, _get_suite
 from PIL import Image

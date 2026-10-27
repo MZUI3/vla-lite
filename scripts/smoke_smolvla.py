@@ -4,40 +4,14 @@ uv run python scripts/smoke_smolvla.py [--model lerobot/smolvla_base] [--iters 2
 """
 
 import argparse
+import sys
 import time
-from collections import defaultdict
+from pathlib import Path
 
 import torch
-from lerobot.configs.types import FeatureType
-from lerobot.policies.factory import make_pre_post_processors
-from lerobot.policies.smolvla.modeling_smolvla import SmolVLAPolicy
-from lerobot.policies.smolvla.processor_smolvla import make_smolvla_pre_post_processors
 
-
-def param_breakdown(policy: torch.nn.Module) -> dict[str, float]:
-    """Parameter count (M) per SmolVLA component."""
-    groups: dict[str, int] = defaultdict(int)
-    for name, p in policy.named_parameters():
-        if "vision_model" in name:
-            key = "vision encoder"
-        elif "lm_expert" in name:
-            key = "action expert"
-        elif "text_model" in name:
-            key = "language model"
-        else:
-            key = "projections / other"
-        groups[key] += p.numel()
-    return {k: v / 1e6 for k, v in groups.items()}
-
-
-def dummy_batch(policy: SmolVLAPolicy, task: str) -> dict:
-    batch = {"task": [task]}
-    for key, feat in policy.config.input_features.items():
-        if feat.type == FeatureType.VISUAL:
-            batch[key] = torch.rand(1, *feat.shape)  # float image in [0, 1], (B, C, H, W)
-        elif feat.type == FeatureType.STATE:
-            batch[key] = torch.zeros(1, *feat.shape)
-    return batch
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from vla_lite.smolvla_utils import dummy_observation, load_smolvla, param_breakdown
 
 
 def main():
@@ -47,14 +21,7 @@ def main():
     ap.add_argument("--task", default="pick up the black bowl and place it on the plate")
     args = ap.parse_args()
 
-    device = "cuda"
-    policy = SmolVLAPolicy.from_pretrained(args.model).to(device).eval()
-    try:
-        pre, post = make_pre_post_processors(policy.config, pretrained_path=args.model)
-    except Exception as e:  # noqa: BLE001 - checkpoints without saved processors
-        print(f"[warn] no saved processors in {args.model} ({e}); using fresh ones without stats")
-        pre, post = make_smolvla_pre_post_processors(policy.config, dataset_stats=None)
-
+    policy, pre, post = load_smolvla(args.model)
     cfg = policy.config
     print(f"model: {args.model}")
     print(f"  inputs: { {k: tuple(v.shape) for k, v in cfg.input_features.items()} }")
@@ -68,7 +35,7 @@ def main():
         total += v
     print(f"  params[total] = {total:.1f}M")
 
-    batch = pre(dummy_batch(policy, args.task))
+    batch = pre(dummy_observation(policy, args.task))
     torch.cuda.reset_peak_memory_stats()
 
     for _ in range(3):  # warmup

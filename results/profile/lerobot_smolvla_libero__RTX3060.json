@@ -1,0 +1,75 @@
+{
+  "model": "lerobot/smolvla_libero",
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "torch": "2.11.0+cu128",
+  "param_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+  ],
+  "params_m": {
+    "vision encoder": 86.433024,
+    "projections / other": 60.740432,
+    "language model": 204.62688,
+    "action expert": 98.24584
+  },
+  "cameras": 2,
+  "num_steps": 10,
+  "chunk_size": 50,
+  "end_to_end_ms": {
+    "median": 469.8329000002559,
+    "min": 448.41319999977713,
+    "all": [
+      448.41319999977713,
+      453.6039000004166,
+      454.97160000013537,
+      457.6559000006455,
+      461.9036000003689,
+      465.40839999943273,
+      465.5084000005445,
+      466.4836000001742,
+      467.1988000000056,
+      468.9258999997037,
+      469.8329000002559,
+      475.58049999952345,
+      475.9309999999459,
+      479.2539999998553,
+      480.0124000003052,
+      485.4112000002715,
+      491.7073000005985,
+      495.56180000035965,
+      520.5629000001863,
+      524.5832000000519
+    ]
+  },
+  "peak_vram_gb": 0.8987960815429688,
+  "stages": {
+    "vision encoder": {
+      "calls_per_chunk": 2.0,
+      "ms_per_chunk": 51.1334700000134
+    },
+    "connector": {
+      "calls_per_chunk": 2.0,
+      "ms_per_chunk": 1.1589200000344135
+    },
+    "embed_prefix": {
+      "calls_per_chunk": 1.0,
+      "ms_per_chunk": 54.36655999997129
+    },
+    "denoise_step": {
+      "calls_per_chunk": 10.0,
+      "ms_per_chunk": 365.17263999967327
+    },
+    "sample_actions (total)": {
+      "calls_per_chunk": 1.0,
+      "ms_per_chunk": 461.28445999997894
+    },
+    "prefix LM pass (KV cache)": {
+      "calls_per_chunk": 1,
+      "ms_per_chunk": 38.768444999959684
+    },
+    "expert forward (denoise)": {
+      "calls_per_chunk": 10,
+      "ms_per_chunk": 349.4184550002501
+    }
+  }
+}

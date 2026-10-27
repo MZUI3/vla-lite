@@ -29,6 +29,14 @@ def _():
     return f"{sys.version.split()[0]} on {platform.system()} {platform.release()}"
 
 
+@check("ASCII install path")
+def _():
+    # MuJoCo cannot open mesh files under non-ASCII paths on Windows (e.g. a Korean folder name).
+    if platform.system() == "Windows" and not sys.prefix.isascii():
+        raise RuntimeError(f"venv path has non-ASCII characters: {sys.prefix}")
+    return sys.prefix
+
+
 @check("torch + CUDA")
 def _():
     import torch
@@ -59,10 +67,11 @@ def _():
 @check("libero")
 def _():
     sys.path.insert(0, "src")
-    from vla_lite.libero_utils import ensure_libero_config
+    from vla_lite.libero_utils import prepare_libero
 
-    cfg = ensure_libero_config()
+    cfg = prepare_libero()
     from libero.libero import benchmark
+    from libero.libero.envs import OffScreenRenderEnv  # noqa: F401 - pulls in robosuite
 
     suites = benchmark.get_benchmark_dict()
     names = [
@@ -94,6 +103,11 @@ for name, ok, detail in results:
     print(f"[{'OK' if ok else 'FAIL'}] {name}: {detail}")
 
 failures = " ".join(detail for _, ok, detail in results if not ok)
+if "non-ASCII" in failures:
+    print(
+        "\n[hint] Clone the repo into a path with only English letters (e.g. C:\\dev\\vla-lite),"
+        "\n       or keep the venv elsewhere: set UV_PROJECT_ENVIRONMENT=C:\\venvs\\vla-lite."
+    )
 if "4551" in failures or "torchvision::nms" in failures:
     print(
         "\n[hint] Windows Smart App Control is blocking unsigned DLLs (mujoco.dll, torchvision)."
