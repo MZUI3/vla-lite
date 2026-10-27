@@ -51,6 +51,16 @@ uv run python scripts/run_lerobot.py eval --policy.path=lerobot/smolvla_libero \
 
 자세한 설치·문제 해결은 [docs/SETUP.md](docs/SETUP.md).
 
+## 평가
+
+```bash
+# 4개 suite × 10개 작업 × 50 에피소드, 작업·suite별 성공률과 95% Wilson 신뢰구간
+uv run python scripts/eval_baseline.py --model lerobot/smolvla_libero --n-episodes 50
+```
+
+- 직접 만든 하네스([src/vla_lite/eval_libero.py](src/vla_lite/eval_libero.py))로 돌린다. 처리 순서는 `lerobot-eval`과 같고, 에피소드 k는 항상 LIBERO 초기 상태 k와 시드 1000+k로 시작한다. 그래서 같은 설정이면 결과가 에피소드 단위로 재현되고, 두 모델을 같은 초기 상태에서 짝지어 비교할 수 있다.
+- 에피소드가 끝날 때마다 `results/eval/<tag>/episodes.jsonl`에 기록한다. 중단 후 다시 실행하면 이어서 돈다. 끝나면 `summary.json`을 만든다.
+
 ## 구조
 
 ```
