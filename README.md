@@ -55,8 +55,10 @@ uv run python scripts/run_lerobot.py eval --policy.path=lerobot/smolvla_libero \
 
 ```bash
 # 4개 suite × 10개 작업 × 50 에피소드, 작업·suite별 성공률과 95% Wilson 신뢰구간
-uv run python scripts/eval_baseline.py --model lerobot/smolvla_libero --n-episodes 50
+uv run python scripts/eval_baseline.py --model lerobot/smolvla_libero --n-episodes 50 --n-action-steps 10
 ```
+
+> **`--n-action-steps`를 반드시 지정한다.** 체크포인트 기본값(50)은 예측한 chunk 50스텝을 관측 없이 통째로 실행하는 설정이고, 이 조건에서 LIBERO-Spatial 성공률은 64%로 논문 보고치(90%, 매 스텝 재추론)보다 크게 낮다. 원인 추적은 [docs/eval_gap.md](docs/eval_gap.md).
 
 - 직접 만든 하네스([src/vla_lite/eval_libero.py](src/vla_lite/eval_libero.py))로 돌린다. 처리 순서는 `lerobot-eval`과 같고, 에피소드 k는 항상 LIBERO 초기 상태 k와 시드 1000+k로 시작한다. 그래서 같은 설정이면 결과가 에피소드 단위로 재현되고, 두 모델을 같은 초기 상태에서 짝지어 비교할 수 있다.
 - 에피소드가 끝날 때마다 `results/eval/<tag>/episodes.jsonl`에 기록한다. 중단 후 다시 실행하면 이어서 돈다. 끝나면 `summary.json`을 만든다.
@@ -75,6 +77,7 @@ docs/             SmolVLA 구조 정리, 실험 노트
 
 - [ ] 1. 기반: 환경, 점검 스크립트, 평가 래퍼, 프로파일러 (LIBERO 롤아웃·SmolVLA 추론 동작 확인)
 - [ ] 2. 기준선: 공식 체크포인트 4개 suite 성공률·지연, 직접 파인튜닝 재현
+  - 기본 설정 성공률이 낮은 원인 진단: chunk 실행 길이 ([docs/eval_gap.md](docs/eval_gap.md)). closed-loop 확인 실험은 남아 있음
 - [ ] 3. 해부: RQ1 언어 경로
 - [ ] 4. 경량화 민감도: RQ3 + RQ2
 - [ ] 5. 제어 주기: RQ4

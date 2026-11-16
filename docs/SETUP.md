@@ -75,6 +75,8 @@ robosuite 1.4는 Windows에서 그대로는 import되지 않는다. `prepare_lib
 
 Windows **스마트 앱 컨트롤**(Smart App Control)이 서명되지 않은 DLL(`mujoco.dll`, torchvision 확장)을 막는 경우다. PyTorch 자체는 로드돼서 GPU 점검은 통과하는데, LeRobot import와 MuJoCo 렌더링만 실패하는 패턴이면 이 문제다.
 
+같은 차단이 MuJoCo 쪽에서 `ImportError: DLL load failed while importing _specs`로 나타나기도 한다. 이 경우 시뮬레이터를 쓰는 스크립트(`smoke_libero.py`, `eval_baseline.py`, `diag_eval_gap.py`)는 돌지 않고, 정책 추론과 데이터셋만 쓰는 스크립트(`profile_smolvla.py`, `diag_offline_chunk_error.py`)는 돈다.
+
 - 해결 1: Windows 보안 → 앱 및 브라우저 컨트롤 → 스마트 앱 컨트롤 → 끄기
 - 해결 2: WSL2(Ubuntu)에서 `bash scripts/setup.sh`
 

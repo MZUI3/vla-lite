@@ -58,11 +58,24 @@ def resolve_model_path(model: str) -> str:
     return snapshot_download(model)
 
 
-def build_pipeline(model: str, env_cfg: LiberoEnvConfig, rename_map=None) -> Pipeline:
-    rename_map = LIBERO_RENAME_MAP if rename_map is None else rename_map
+def build_pipeline(
+    model: str,
+    env_cfg: LiberoEnvConfig,
+    rename_map: dict | None = None,
+    policy_overrides: dict | None = None,
+) -> Pipeline:
+    """policy_overrides: config fields to change at eval time, e.g. {"n_action_steps": 10}."""
     path = resolve_model_path(model)
     policy_cfg = PreTrainedConfig.from_pretrained(path)
     policy_cfg.pretrained_path = Path(path)
+    for key, value in (policy_overrides or {}).items():
+        if not hasattr(policy_cfg, key):
+            raise AttributeError(f"{type(policy_cfg).__name__} has no field {key!r}")
+        setattr(policy_cfg, key, value)
+    if rename_map is None:
+        # Checkpoints trained with LIBERO's own camera keys need no renaming.
+        native = "observation.images.image" in policy_cfg.input_features
+        rename_map = {} if native else LIBERO_RENAME_MAP
     policy = make_policy(cfg=policy_cfg, env_cfg=env_cfg, rename_map=rename_map).eval()
     pre, post = make_pre_post_processors(
         policy_cfg=policy_cfg,
@@ -155,9 +168,12 @@ def evaluate_suite(
     seed: int = 1000,
     pipe: Pipeline | None = None,
     log=print,
+    policy_overrides: dict | None = None,
+    env_overrides: dict | None = None,
 ) -> Pipeline:
-    env_cfg = LiberoEnvConfig(task=suite, task_ids=task_ids)
-    pipe = pipe or build_pipeline(model, env_cfg)
+    """env_overrides: LiberoEnv config fields, e.g. {"observation_height": 256}."""
+    env_cfg = LiberoEnvConfig(task=suite, task_ids=task_ids, **(env_overrides or {}))
+    pipe = pipe or build_pipeline(model, env_cfg, policy_overrides=policy_overrides)
     envs = make_env(env_cfg, n_envs=1, use_async_envs=False)[suite]
     done = load_done(jsonl)
     jsonl.parent.mkdir(parents=True, exist_ok=True)

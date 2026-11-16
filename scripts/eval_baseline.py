@@ -38,12 +38,23 @@ def main():
     ap.add_argument("--tasks", nargs="+", type=int, default=list(range(10)))
     ap.add_argument("--n-episodes", type=int, default=50)
     ap.add_argument("--seed", type=int, default=1000)
+    ap.add_argument(
+        "--n-action-steps",
+        type=int,
+        default=None,
+        help="actions executed per predicted chunk before re-observing (default: checkpoint config)",
+    )
     ap.add_argument("--tag", default=None, help="results/eval/<tag>/ (default: model name)")
     ap.add_argument("--out-root", default=str(ROOT / "results" / "eval"))
     ap.add_argument("--summarize-only", action="store_true")
     args = ap.parse_args()
 
     tag = args.tag or args.model.replace("/", "_")
+    policy_overrides = {}
+    if args.n_action_steps is not None:
+        policy_overrides["n_action_steps"] = args.n_action_steps
+        if not args.tag:
+            tag += f"__nact{args.n_action_steps}"
     out = Path(args.out_root) / tag
     jsonl = out / "episodes.jsonl"
 
@@ -61,6 +72,7 @@ def main():
             "tasks": args.tasks,
             "n_episodes_per_task": args.n_episodes,
             "seed": args.seed,
+            "policy_overrides": policy_overrides,
             "gpu": torch.cuda.get_device_name(0),
             "torch": torch.__version__,
             "lerobot": md.version("lerobot"),
@@ -72,7 +84,14 @@ def main():
         pipe = None
         for suite in args.suites:
             pipe = evaluate_suite(
-                args.model, suite, args.tasks, args.n_episodes, jsonl, seed=args.seed, pipe=pipe
+                args.model,
+                suite,
+                args.tasks,
+                args.n_episodes,
+                jsonl,
+                seed=args.seed,
+                pipe=pipe,
+                policy_overrides=policy_overrides,
             )
 
     summary = summarize(load_records(jsonl))

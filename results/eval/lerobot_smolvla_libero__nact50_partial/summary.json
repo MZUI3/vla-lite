@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "model": "lerobot/smolvla_libero",
+    "suites": [
+      "libero_spatial",
+      "libero_object",
+      "libero_goal",
+      "libero_10"
+    ],
+    "tasks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "n_episodes_per_task": 50,
+    "seed": 1000,
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "torch": "2.11.0+cu128",
+    "lerobot": "0.6.1",
+    "git_commit": "9ceefc6",
+    "started": "2026-10-28 01:09:36"
+  },
+  "overall": {
+    "successes": 100,
+    "n": 156,
+    "rate": 0.6410256410256411,
+    "ci95": [
+      0.563192008124521,
+      0.7120805116700757
+    ],
+    "mean_of_suites": 0.6410256410256411,
+    "chunk_ms_median": 437.04,
+    "chunk_ms_p90": 473.89,
+    "n_chunks": 583
+  },
+  "suites": {
+    "libero_spatial": {
+      "successes": 100,
+      "n": 156,
+      "rate": 0.6410256410256411,
+      "ci95": [
+        0.563192008124521,
+        0.7120805116700757
+      ],
+      "chunk_ms_median": 437.04,
+      "chunk_ms_p90": 473.89,
+      "n_chunks": 583,
+      "tasks": {
+        "0": {
+          "instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "successes": 34,
+          "n": 50,
+          "rate": 0.68,
+          "ci95": [
+            0.5418944286372394,
+            0.792419559060006
+          ],
+          "mean_steps_success": 84.5
+        },
+        "1": {
+          "instruction": "pick up the black bowl next to the ramekin and place it on the plate",
+          "successes": 28,
+          "n": 50,
+          "rate": 0.56,
+          "ci95": [
+            0.4230578680014353,
+            0.6883801278976466
+          ],
+          "mean_steps_success": 118.64285714285714
+        },
+        "2": {
+          "instruction": "pick up the black bowl from table center and place it on the plate",
+          "successes": 32,
+          "n": 50,
+          "rate": 0.64,
+          "ci95": [
+            0.5014076201030195,
+            0.7586143703281711
+          ],
+          "mean_steps_success": 102.15625
+        },
+        "3": {
+          "instruction": "pick up the black bowl on the cookie box and place it on the plate",
+          "successes": 6,
+          "n": 6,
+          "rate": 1.0,
+          "ci95": [
+            0.6096569663469354,
+            0.9999999999999999
+          ],
+          "mean_steps_success": 84.16666666666667
+        }
+      }
+    }
+  }
+}
