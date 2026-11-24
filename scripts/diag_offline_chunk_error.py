@@ -1,6 +1,8 @@
 """Offline (simulator-free) action-chunk error on the LIBERO training set, by horizon step.
 
 uv run python scripts/diag_offline_chunk_error.py --model lerobot/smolvla_libero
+uv run python scripts/diag_offline_chunk_error.py --quant expert:4
+uv run python scripts/diag_offline_chunk_error.py --num-steps 3
 
 For sampled training frames the policy predicts a 50-step chunk from the dataset observation;
 we compare it with the demonstrated actions at t .. t+49. Two questions:
@@ -13,7 +15,11 @@ Error is |pred - demo| in units of the per-dimension action std over the dataset
 dims), plus gripper command agreement. A single demo is one sample of a multimodal action
 distribution, so read the trend across h and across checkpoints, not the absolute level.
 
-Writes results/diag/offline_chunk_error__<model>.json.
+--quant / --num-steps apply the same changes as the closed-loop experiments
+(scripts/run_experiments.py), so the offline error of a compressed model can be set against
+its closed-loop success rate.
+
+Writes results/diag/offline_chunk_error__<model>[__<variant>].json.
 """
 
 import argparse
@@ -29,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from vla_lite import libero_dataset as ds
+from vla_lite.quantize import fake_quantize_weights, parse_spec
 from vla_lite.smolvla_utils import load_smolvla
 
 BINS = [(0, 1), (1, 5), (5, 10), (10, 20), (20, 30), (30, 40), (40, 50)]
@@ -61,10 +68,21 @@ def main():
     ap.add_argument("--episodes-per-task", type=int, default=2)
     ap.add_argument("--frames-per-episode", type=int, default=6)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--quant", default=None, help="<vision|lm|expert|other|all>:<bits>")
+    ap.add_argument("--num-steps", type=int, default=None, help="flow-matching steps")
     args = ap.parse_args()
 
     policy, pre, post = load_smolvla(args.model)
     cfg = policy.config
+    variant, quant_info = "", None
+    if args.quant:
+        component, bits = parse_spec(args.quant)
+        quant_info = fake_quantize_weights(policy, component, bits)
+        variant += f"__q_{component}{bits}"
+        print(f"quantized: {quant_info}")
+    if args.num_steps is not None:
+        cfg.num_steps = args.num_steps
+        variant += f"__steps{args.num_steps}"
     horizon = cfg.chunk_size
     action_std = np.stack(ds.frames()["action"].to_numpy()).std(0)
     instructions = ds.suite_instructions()
@@ -120,6 +138,7 @@ def main():
         "dataset": ds.REPO["repo_id"],
         "num_steps": cfg.num_steps,
         "num_vlm_layers": cfg.num_vlm_layers,
+        "quant": quant_info,
         "seed": args.seed,
         "episodes_per_task": args.episodes_per_task,
         "frames_per_episode": args.frames_per_episode,
@@ -138,7 +157,7 @@ def main():
 
     out = ROOT / "results" / "diag"
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"offline_chunk_error__{args.model.replace('/', '_')}.json"
+    path = out / f"offline_chunk_error__{args.model.replace('/', '_')}{variant}.json"
     path.write_text(json.dumps(result, indent=2))
     print(f"saved {path.relative_to(ROOT)}")
 

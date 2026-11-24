@@ -1,68 +1,129 @@
-# 다음 실험
+# 실험 실행 안내
 
-기준선(`n_action_steps=10`, 82.5%, 800 에피소드)을 확정한 뒤 돌릴 실험 목록이다. 위에서부터 순서대로 돌린다.
+기준선(`n_action_steps=10`, 82.5%, 800 에피소드)을 확정한 뒤 돌릴 실험이다. 위에서부터 순서대로 돌린다.
 
-모든 실험은 설정 하나만 바꾸고 기준선과 **같은 에피소드**(suite / 작업 / 초기 상태 / 시드)를 다시 돌려, 기준선 기록과 짝지어 비교한다. 에피소드 단위 결과는 GPU와 수치 설정이 같아야 비교할 수 있으므로([eval_gap.md](eval_gap.md)의 재현성 절), **기준선을 측정한 PC(RTX 5060 Ti)에서 돌린다.**
+모든 closed-loop 실험은 설정 하나만 바꾸고 기준선과 **같은 에피소드**(suite / 작업 / 초기 상태 / 시드)를 다시 돌려, 기준선 기록과 짝지어 비교한다. 에피소드 단위 결과는 GPU와 수치 설정이 같아야 비교할 수 있으므로([eval_gap.md](eval_gap.md)의 재현성 절), **기준선을 측정한 PC(RTX 5060 Ti)에서 돌린다.**
 
-## 준비된 실험 (`scripts/run_experiments.py`)
+> 아래 코드 가운데 GPU와 시뮬레이터가 필요한 부분은 작성한 PC에서 실행해 보지 못했다. 그래서 0단계(자체 점검)와 1단계(`check`)를 반드시 먼저 돌린다. 여기서 실패하면 뒤 단계는 돌리지 않는다.
+
+## 0. 받기와 자체 점검 (5분)
 
 ```bash
 git pull
-uv run python scripts/run_experiments.py --groups check seed flow   # 약 3~4시간
-uv run python scripts/run_experiments.py --groups lang exec         # 약 4시간
-uv run python scripts/run_experiments.py --report-only              # 표만 다시 출력
+uv sync
+uv run pytest -q
 ```
 
-기본값은 4개 suite × 10개 작업 × 초기 상태 0~4, 조건당 200개 에피소드다. 중단해도 같은 명령으로 이어서 돈다. 결과는 `results/exp/<조건>/`에 쌓인다. 시간은 기준선 측정 때의 에피소드당 시간으로 어림한 값이다.
+테스트 30여 개가 모두 통과해야 한다. 이 가운데 `test_run_episode_fake_env.py`는 실제 모델을 GPU에 올려, 시뮬레이터 대신 가짜 환경에서 다음을 확인한다.
+
+- 지연 0으로 돌린 새 실행 경로가 기존 경로와 **비트 단위로 같은 행동**을 내는가
+- 같은 시드로 두 번 돌리면 같은 행동이 나오는가
+- 지시를 바꾸면 행동이 바뀌는가, 다른 작업의 목표에 도달하면 에피소드가 끝나는가
+- 양자화가 지정한 구성요소의 가중치만 바꾸는가
+
+## 1~7. closed-loop 실험 (`scripts/run_experiments.py`)
+
+```bash
+uv run python scripts/run_experiments.py --groups check seed flow        # 약 3.5시간
+uv run python scripts/run_experiments.py --groups delay quant            # 약 5시간
+uv run python scripts/run_experiments.py --groups lang exec              # 약 4시간
+uv run python scripts/run_experiments.py --report-only                   # 표만 다시 출력
+```
+
+기본값은 4개 suite × 10개 작업 × 초기 상태 0~4, 조건당 200개 에피소드다. 중단해도 같은 명령으로 이어서 돈다. 결과는 `results/exp/<조건>/`에 쌓인다. 시간은 기준선 측정 때의 에피소드당 시간(200개에 약 35~45분)으로 어림한 값이다.
 
 | 순서 | 그룹 | 조건 | 답하려는 질문 | 예상 시간 |
 |---|---|---|---|---|
-| 1 | `check` | 기준선과 같은 설정, 작업당 1개(40개) | 같은 PC에서 기준선이 그대로 재현되는가. 재현되지 않으면 뒤 실험의 짝지은 비교를 믿을 수 없다 | 10분 |
-| 2 | `seed` | 노이즈 시드만 변경 | flow matching의 초기 노이즈만 달라도 에피소드가 몇 개나 뒤집히는가. 이후 모든 비교의 노이즈 바닥이 된다 | 40분 |
-| 3 | `flow` | denoise 반복 10 → 5, 3, 2, 1 | 지연의 80%를 차지하는 반복을 몇 번까지 줄여도 성공률이 유지되는가 (RQ3의 첫 축) | 2.5시간 |
-| 4 | `lang` | 지시를 빈 문자열로 / 같은 suite의 다른 작업 지시로 | 모델이 언어를 실제로 쓰는가. 지시를 지워도 성공하면 장면만 보고 움직이는 것이다 (RQ1) | 1.5시간 |
-| 5 | `exec` | 실행 길이 10 → 5, 20, 30 | 실행 길이의 최적 구간이 어디인가 (RQ4의 출발점) | 2.5시간 |
+| 1 | `check` | 기준선 재실행 2가지(기존 경로, 지연 0 경로), 각 40개 | 같은 PC에서 기준선이 그대로 재현되는가 | 15분 |
+| 2 | `seed` | 노이즈 시드만 변경 | 노이즈만 달라도 에피소드가 몇 개나 뒤집히는가. 이후 모든 비교의 노이즈 바닥 | 40분 |
+| 3 | `flow` | denoise 반복 10 → 5, 3, 2, 1 | 지연의 80%인 반복을 몇 번까지 줄여도 성공률이 유지되는가 (RQ3) | 2.5시간 |
+| 4 | `delay` | 추론 지연 2, 4, 10스텝 (100, 200, 500ms) | 지연이 성공률을 얼마나 깎는가. 4스텝이 5060 Ti, 10스텝이 3060의 실제 지연 (RQ4) | 2시간 |
+| 5 | `quant` | 전체 8비트 / 비전·언어 모델·action expert 각각 4비트 | 어느 구성요소가 낮은 정밀도에 약한가 (RQ3) | 3시간 |
+| 6 | `lang` | 지시를 빈 문자열로 / 같은 suite의 다른 작업 지시로 | 모델이 언어를 실제로 쓰는가 (RQ1) | 1.5시간 |
+| 7 | `exec` | 실행 길이 10 → 5, 20, 30 | 실행 길이의 최적 구간이 어디인가 | 2.5시간 |
+
+하루에 다 돌리기는 어렵다. 우선순위는 표의 순서다. 첫 번째 명령(1~3)만 돌려도 첫 경량화 결과가 나온다.
 
 ### 결과에서 볼 것
 
-- **`check`:** "same outcome 40/40, same steps 40/40"이 나와야 한다. 기준선은 cuDNN 자동 선택을 켠 채 측정했기 때문에 실행마다 조금 달라질 가능성이 있다. 다르게 나오면 그 개수가 "같은 설정을 두 번 돌렸을 때의 차이"다.
-- **`seed`:** 성공률은 기준선과 비슷하고, 뒤집힌 에피소드는 양쪽으로 비슷한 수여야 한다. 이 "개선 / 악화" 수가 이후 실험을 읽는 기준이다.
-- **`flow`:** 성공률이 꺾이기 시작하는 반복 횟수. suite별로 다른지(Long이 먼저 무너지는지)도 본다. 지연은 아래 프로파일 명령으로 따로 잰다.
-- **`lang`:** suite별 차이가 핵심이다. 가설은 "작업마다 장면이 다른 Spatial·Object에서는 지시를 지워도 성공률이 유지되고, 장면이 같고 목표만 다른 Goal에서는 무너진다"이다. `lang_wrong`의 성공률은 "틀린 지시를 받고도 원래 작업을 한 비율"이다.
+- **`check`, `check_async`:** 둘 다 "same outcome 40/40, same steps 40/40"이 나와야 한다. `check_async`가 다르면 지연 주입 경로에 문제가 있는 것이니 `delay` 그룹을 돌리지 않는다. `check`만 다르면 기준선 자체가 실행마다 달라지는 것이고, 그 개수가 "같은 설정을 두 번 돌렸을 때의 차이"다.
+- **`seed`:** 성공률은 기준선과 비슷하고, "개선 / 악화" 수가 양쪽으로 비슷해야 한다. 이 수가 이후 실험을 읽는 기준이다.
+- **`flow`:** 성공률이 꺾이기 시작하는 반복 횟수, suite별 차이(Long이 먼저 무너지는지).
+- **`delay`:** 지연 0(기준선) → 2 → 4 → 10스텝에서 성공률이 어떻게 떨어지는지. 이것이 "지연 몇 ms가 성공률 몇 %p인가"의 답이다.
+- **`quant`:** 4비트에서 가장 많이 떨어지는 구성요소. 아래 오프라인 오차와 나란히 놓고 본다.
+- **`lang`:** suite별 차이가 핵심이다. 가설은 "작업마다 장면이 다른 Spatial·Object에서는 지시를 지워도 성공률이 유지되고, 장면이 같고 목표만 다른 Goal에서는 무너진다"이다. Goal에서는 `lang_wrong`이 "지시받은 다른 작업을 대신 수행한 횟수"도 출력한다.
 - **`exec`:** 5스텝이 10스텝보다 나은지, 20스텝에서 얼마나 떨어지는지.
 
-### 같이 잴 지연 (각 1분)
+### 지연과 경량화를 묶는 추가 조건
 
-`flow` 결과를 "성공률 대 지연" 그래프로 만들려면 반복 횟수별 지연이 필요하다. 다른 실행과 겹치지 않게 단독으로 돌린다.
+`flow`와 아래 지연 측정이 끝나면, 반복 횟수마다 실제 지연을 제어 스텝(50ms)으로 올림해 함께 건다. 예를 들어 반복 5회의 지연이 110ms면 3스텝이다.
 
 ```bash
+uv run python scripts/run_experiments.py --adhoc steps5_delay3:num_steps=5,delay=3
+```
+
+기준선에 지연 4스텝을 건 `delay4`와 비교하면 "경량화가 지연으로 잃은 성공률을 얼마나 되찾는가"가 나온다. 이 프로젝트의 핵심 그래프다.
+
+## 8. 시뮬레이터 없이 재는 것 (다른 실행과 겹치지 않게)
+
+```bash
+# 반복 횟수별 지연 (각 1분)
 uv run python scripts/profile_smolvla.py --num-steps 5
 uv run python scripts/profile_smolvla.py --num-steps 3
 uv run python scripts/profile_smolvla.py --num-steps 2
 uv run python scripts/profile_smolvla.py --num-steps 1
+
+# 오프라인 chunk 오차 (각 5분). closed-loop 결과와 비교할 짝
+uv run python scripts/diag_offline_chunk_error.py --quant all:8
+uv run python scripts/diag_offline_chunk_error.py --quant vision:4
+uv run python scripts/diag_offline_chunk_error.py --quant lm:4
+uv run python scripts/diag_offline_chunk_error.py --quant expert:4
+uv run python scripts/diag_offline_chunk_error.py --num-steps 5
+uv run python scripts/diag_offline_chunk_error.py --num-steps 3
+uv run python scripts/diag_offline_chunk_error.py --num-steps 2
+uv run python scripts/diag_offline_chunk_error.py --num-steps 1
 ```
 
-### 끝나면
+오프라인 오차는 학습 데이터 영상(약 2GB)을 처음 한 번 내려받는다. 오프라인 오차가 작은데 closed-loop 성공률이 떨어지는 조건이 있으면, 그것이 "VLM식 평가로는 VLA 경량화를 판단할 수 없다"는 주장의 직접 근거가 된다(RQ2).
+
+## 9. 직접 파인튜닝 (가장 오래 걸림, 마지막에)
+
+공개 체크포인트와 같은 조건(smolvla_base에서 시작, 전체 학습, 25,000스텝, batch 32)으로 직접 학습한다.
+
+```bash
+uv run python scripts/finetune_libero.py --smoke     # 20스텝. 데이터·학습·저장이 되는지 확인
+uv run python scripts/finetune_libero.py             # 본 학습
+uv run python scripts/finetune_libero.py --resume    # 중단 후 이어서
+```
+
+- `--smoke`가 끝까지 돌고 `outputs/train/smolvla_libero_repro_smoke/checkpoints/`에 폴더가 생기면 본 학습을 시작한다.
+- 학습 시간은 재 보지 못했다. `--smoke`의 스텝당 시간에 25,000을 곱해 어림한다. 5,000스텝마다 저장한다.
+- 메모리가 모자라면 `--batch-size 16`. 이 경우 공식 조건과 달라진다는 점을 결과에 적는다.
+- 다른 실험과 동시에 돌리지 않는다.
+- 학습한 모델은 아래로 평가해 기준선(82.5%)과 비교한다.
+
+```bash
+uv run python scripts/eval_baseline.py --model outputs/train/smolvla_libero_repro/checkpoints/025000/pretrained_model --n-action-steps 10 --n-episodes 20 --tag repro_nact10
+```
+
+## 끝나면
 
 ```bash
 git add results
-git commit -m "experiments: check, seed, flow, lang, exec"
+git commit -m "experiments: results from 5060 Ti"
 git push
 ```
 
-## 주의
+`outputs/`(체크포인트, 영상)는 커밋하지 않는다. 파인튜닝한 모델을 가져오려면 `pretrained_model` 폴더를 USB로 옮긴다.
 
-- `run_experiments.py`와 하네스의 지시 교체 기능은 시뮬레이터에서 실행해 본 적이 없다. 결과 집계 부분만 가짜 기록으로 확인했다. 그래서 `check`를 맨 먼저 돌린다.
-- 다른 무거운 작업과 GPU를 같이 쓰면 평가 중 지연 수치가 부풀려진다. 성공률에는 영향이 없다.
+## 구현 방식 요약
 
-## 아직 구현하지 않은 실험
-
-| 실험 | 내용 | 먼저 필요한 것 |
-|---|---|---|
-| 지연 주입 (RQ4의 핵심) | 추론하는 동안에도 로봇이 직전 chunk를 계속 실행하게 만들어, 지연 200ms(5060 Ti)와 461ms(3060)가 성공률을 얼마나 깎는지 측정 | 하네스에 비동기 실행 구현. 지연 0일 때 기준선과 일치하는지로 검증. `exec` 결과가 실행 길이 선택의 근거가 된다 |
-| 구성요소별 양자화 (RQ3) | 비전 / 언어 모델 / action expert를 하나씩 INT8·INT4로 | `flow`와 `seed` 결과(노이즈 바닥)를 본 뒤 설계 |
-| 지시 추종률 (RQ1) | 틀린 지시를 줬을 때 그 지시의 작업을 실제로 수행했는지 판정 | `lang`에서 언어를 쓰는 suite가 확인된 뒤. 다른 작업의 성공 조건을 같은 장면에서 평가해야 한다 |
-| 직접 파인튜닝 | 공개 체크포인트 대신 직접 학습한 모델로 기준선 재현 | 16GB에서 수 시간~하루. 공용 PC에서는 중단 후 재개 계획 필요 |
+| 실험 | 방식 |
+|---|---|
+| 지연 주입 | 추론 결과가 `delay` 스텝 뒤에 도착하고, 그동안 로봇은 직전 chunk를 계속 실행한다. 도착한 chunk의 앞 `delay`개 행동은 이미 지난 시점이라 버린다. 첫 chunk는 지연 없이 쓴다(로봇이 계획 없이 출발하지 않으므로). [chunk_exec.py](../src/vla_lite/chunk_exec.py) |
+| 양자화 | 지정한 구성요소의 Linear·Conv 가중치를 출력 채널별 대칭 격자로 반올림한다(채널마다 오차가 가장 작은 범위를 탐색). 모델은 그대로 부동소수점으로 돌기 때문에 속도가 아니라 정밀도 손실만 측정한다. [quantize.py](../src/vla_lite/quantize.py) |
+| 지시 교체 | 정책에 주는 글만 바꾸고, 성공 여부는 원래 작업의 목표로 판정한다. LIBERO-Goal은 10개 작업이 같은 장면을 쓰기 때문에, 지시받은 다른 작업의 목표에 도달했는지도 같은 환경에서 판정한다. Spatial은 모든 작업의 목표가 같아서, Object와 Long은 장면이 달라서 이 판정을 하지 않는다 |
+| 파인튜닝 | 공개 체크포인트의 `train_config.json`에서 읽은 설정을 그대로 명령으로 옮겼다. 옵티마이저와 스케줄러가 그 파일과 일치하는 것까지 확인했다 |
 
 ## 하지 않기로 한 것
 
