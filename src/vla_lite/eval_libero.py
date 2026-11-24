@@ -65,6 +65,11 @@ def build_pipeline(
     policy_overrides: dict | None = None,
 ) -> Pipeline:
     """policy_overrides: config fields to change at eval time, e.g. {"n_action_steps": 10}."""
+    # Same numerical settings as lerobot-eval, set here so every script that builds a pipeline
+    # shares them. Rollouts are chaotic: with TF32 on vs. off, 9 of 120 same-seed episodes
+    # changed outcome (docs/eval_gap.md), so paired comparisons need identical settings.
+    torch.backends.cudnn.benchmark = True
+    torch.backends.cuda.matmul.allow_tf32 = True
     path = resolve_model_path(model)
     policy_cfg = PreTrainedConfig.from_pretrained(path)
     policy_cfg.pretrained_path = Path(path)

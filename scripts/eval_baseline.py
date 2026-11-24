@@ -63,8 +63,6 @@ def main():
 
         from vla_lite.eval_libero import evaluate_suite
 
-        torch.backends.cudnn.benchmark = True
-        torch.backends.cuda.matmul.allow_tf32 = True
         out.mkdir(parents=True, exist_ok=True)
         meta = {
             "model": args.model,
