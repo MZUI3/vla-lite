@@ -1,0 +1,108 @@
+{
+  "base": {
+    "successes": 72,
+    "n": 120,
+    "rate": 0.6,
+    "ci95": [
+      0.5105585981828253,
+      0.6832373476059888
+    ],
+    "why": "checkpoint defaults: all 50 actions of a chunk run open-loop, 360px render",
+    "mean_chunks_per_episode": 5.833333333333333
+  },
+  "nact10": {
+    "successes": 98,
+    "n": 120,
+    "rate": 0.8166666666666667,
+    "ci95": [
+      0.7379892641067634,
+      0.8756978975578147
+    ],
+    "why": "replan every 10 steps (0.5 s)",
+    "mean_chunks_per_episode": 22.0,
+    "vs_base": {
+      "n": 120,
+      "both": 68,
+      "only_a": 4,
+      "only_b": 30,
+      "neither": 18,
+      "p_value": 6.16488978266716e-06
+    }
+  },
+  "nact1": {
+    "successes": 89,
+    "n": 120,
+    "rate": 0.7416666666666667,
+    "ci95": [
+      0.6567130404034741,
+      0.8116271619194934
+    ],
+    "why": "replan every step (slow)",
+    "mean_chunks_per_episode": 238.775,
+    "vs_base": {
+      "n": 120,
+      "both": 67,
+      "only_a": 5,
+      "only_b": 22,
+      "neither": 26,
+      "p_value": 0.0015137195587158203
+    }
+  },
+  "obs256": {
+    "successes": 76,
+    "n": 120,
+    "rate": 0.6333333333333333,
+    "ci95": [
+      0.5442225769899933,
+      0.7141720173950921
+    ],
+    "why": "render at the training-data resolution (256px) instead of 360px",
+    "mean_chunks_per_episode": 5.725,
+    "vs_base": {
+      "n": 120,
+      "both": 61,
+      "only_a": 11,
+      "only_b": 15,
+      "neither": 33,
+      "p_value": 0.557197093963623
+    }
+  },
+  "long": {
+    "successes": 40,
+    "n": 60,
+    "rate": 0.6666666666666666,
+    "ci95": [
+      0.540566298666634,
+      0.7727090578407216
+    ],
+    "why": "2x step limit: are failures timeouts or dead ends?",
+    "mean_chunks_per_episode": 5.666666666666667,
+    "vs_base": {
+      "n": 60,
+      "both": 40,
+      "only_a": 0,
+      "only_b": 0,
+      "neither": 20,
+      "p_value": 1.0
+    }
+  },
+  "hfvla": {
+    "successes": 67,
+    "n": 120,
+    "rate": 0.5583333333333333,
+    "ci95": [
+      0.46904360820302915,
+      0.6440040268404459
+    ],
+    "why": "other public checkpoint at its own defaults (n_action_steps=1, full-depth VLM)",
+    "mean_chunks_per_episode": 287.44166666666666,
+    "vs_base": {
+      "n": 120,
+      "both": 44,
+      "only_a": 28,
+      "only_b": 23,
+      "neither": 25,
+      "p_value": 0.5758493477318467
+    }
+  }
+}

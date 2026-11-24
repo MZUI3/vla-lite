@@ -1,0 +1,544 @@
+{
+  "meta": {
+    "model": "lerobot/smolvla_libero",
+    "suites": [
+      "libero_spatial",
+      "libero_object",
+      "libero_goal",
+      "libero_10"
+    ],
+    "tasks": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "n_episodes_per_task": 20,
+    "seed": 1000,
+    "policy_overrides": {
+      "n_action_steps": 10
+    },
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "torch": "2.11.0+cu128",
+    "lerobot": "0.6.1",
+    "git_commit": "8f66690",
+    "started": "2026-11-19 17:40:52"
+  },
+  "overall": {
+    "successes": 660,
+    "n": 800,
+    "rate": 0.825,
+    "ci95": [
+      0.7971335438665237,
+      0.8497600729853536
+    ],
+    "mean_of_suites": 0.8250000000000001,
+    "chunk_ms_median": 329.12,
+    "chunk_ms_p90": 357.719,
+    "n_chunks": 15272
+  },
+  "suites": {
+    "libero_spatial": {
+      "successes": 161,
+      "n": 200,
+      "rate": 0.805,
+      "ci95": [
+        0.744558352034882,
+        0.8539455843549424
+      ],
+      "chunk_ms_median": 355.73,
+      "chunk_ms_p90": 401.371,
+      "n_chunks": 2860,
+      "tasks": {
+        "0": {
+          "instruction": "pick up the black bowl between the plate and the ramekin and place it on the plate",
+          "successes": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps_success": 77.55
+        },
+        "1": {
+          "instruction": "pick up the black bowl next to the ramekin and place it on the plate",
+          "successes": 18,
+          "n": 20,
+          "rate": 0.9,
+          "ci95": [
+            0.6989617935882066,
+            0.9721341060158468
+          ],
+          "mean_steps_success": 108.05555555555556
+        },
+        "2": {
+          "instruction": "pick up the black bowl from table center and place it on the plate",
+          "successes": 18,
+          "n": 20,
+          "rate": 0.9,
+          "ci95": [
+            0.6989617935882066,
+            0.9721341060158468
+          ],
+          "mean_steps_success": 95.11111111111111
+        },
+        "3": {
+          "instruction": "pick up the black bowl on the cookie box and place it on the plate",
+          "successes": 19,
+          "n": 20,
+          "rate": 0.95,
+          "ci95": [
+            0.7638641064874331,
+            0.9911187805671268
+          ],
+          "mean_steps_success": 86.10526315789474
+        },
+        "4": {
+          "instruction": "pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate",
+          "successes": 15,
+          "n": 20,
+          "rate": 0.75,
+          "ci95": [
+            0.5312949900419365,
+            0.888139947210597
+          ],
+          "mean_steps_success": 134.13333333333333
+        },
+        "5": {
+          "instruction": "pick up the black bowl on the ramekin and place it on the plate",
+          "successes": 3,
+          "n": 20,
+          "rate": 0.15,
+          "ci95": [
+            0.05236779195949584,
+            0.36042329588695743
+          ],
+          "mean_steps_success": 203.0
+        },
+        "6": {
+          "instruction": "pick up the black bowl next to the cookie box and place it on the plate",
+          "successes": 19,
+          "n": 20,
+          "rate": 0.95,
+          "ci95": [
+            0.7638641064874331,
+            0.9911187805671268
+          ],
+          "mean_steps_success": 106.42105263157895
+        },
+        "7": {
+          "instruction": "pick up the black bowl on the stove and place it on the plate",
+          "successes": 17,
+          "n": 20,
+          "rate": 0.85,
+          "ci95": [
+            0.6395767041130426,
+            0.9476322080405041
+          ],
+          "mean_steps_success": 116.17647058823529
+        },
+        "8": {
+          "instruction": "pick up the black bowl next to the plate and place it on the plate",
+          "successes": 15,
+          "n": 20,
+          "rate": 0.75,
+          "ci95": [
+            0.5312949900419365,
+            0.888139947210597
+          ],
+          "mean_steps_success": 97.46666666666667
+        },
+        "9": {
+          "instruction": "pick up the black bowl on the wooden cabinet and place it on the plate",
+          "successes": 17,
+          "n": 20,
+          "rate": 0.85,
+          "ci95": [
+            0.6395767041130426,
+            0.9476322080405041
+          ],
+          "mean_steps_success": 118.58823529411765
+        }
+      }
+    },
+    "libero_object": {
+      "successes": 179,
+      "n": 200,
+      "rate": 0.895,
+      "ci95": [
+        0.8448186177864638,
+        0.9302930375380627
+      ],
+      "chunk_ms_median": 328.76,
+      "chunk_ms_p90": 340.402,
+      "n_chunks": 3129,
+      "tasks": {
+        "0": {
+          "instruction": "pick up the alphabet soup and place it in the basket",
+          "successes": 17,
+          "n": 20,
+          "rate": 0.85,
+          "ci95": [
+            0.6395767041130426,
+            0.9476322080405041
+          ],
+          "mean_steps_success": 140.35294117647058
+        },
+        "1": {
+          "instruction": "pick up the cream cheese and place it in the basket",
+          "successes": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps_success": 130.3
+        },
+        "2": {
+          "instruction": "pick up the salad dressing and place it in the basket",
+          "successes": 18,
+          "n": 20,
+          "rate": 0.9,
+          "ci95": [
+            0.6989617935882066,
+            0.9721341060158468
+          ],
+          "mean_steps_success": 114.44444444444444
+        },
+        "3": {
+          "instruction": "pick up the bbq sauce and place it in the basket",
+          "successes": 18,
+          "n": 20,
+          "rate": 0.9,
+          "ci95": [
+            0.6989617935882066,
+            0.9721341060158468
+          ],
+          "mean_steps_success": 152.44444444444446
+        },
+        "4": {
+          "instruction": "pick up the ketchup and place it in the basket",
+          "successes": 18,
+          "n": 20,
+          "rate": 0.9,
+          "ci95": [
+            0.6989617935882066,
+            0.9721341060158468
+          ],
+          "mean_steps_success": 145.66666666666666
+        },
+        "5": {
+          "instruction": "pick up the tomato sauce and place it in the basket",
+          "successes": 15,
+          "n": 20,
+          "rate": 0.75,
+          "ci95": [
+            0.5312949900419365,
+            0.888139947210597
+          ],
+          "mean_steps_success": 140.93333333333334
+        },
+        "6": {
+          "instruction": "pick up the butter and place it in the basket",
+          "successes": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps_success": 145.5
+        },
+        "7": {
+          "instruction": "pick up the milk and place it in the basket",
+          "successes": 17,
+          "n": 20,
+          "rate": 0.85,
+          "ci95": [
+            0.6395767041130426,
+            0.9476322080405041
+          ],
+          "mean_steps_success": 141.1764705882353
+        },
+        "8": {
+          "instruction": "pick up the chocolate pudding and place it in the basket",
+          "successes": 16,
+          "n": 20,
+          "rate": 0.8,
+          "ci95": [
+            0.5839782779742401,
+            0.9193436467288
+          ],
+          "mean_steps_success": 150.6875
+        },
+        "9": {
+          "instruction": "pick up the orange juice and place it in the basket",
+          "successes": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps_success": 121.5
+        }
+      }
+    },
+    "libero_goal": {
+      "successes": 179,
+      "n": 200,
+      "rate": 0.895,
+      "ci95": [
+        0.8448186177864638,
+        0.9302930375380627
+      ],
+      "chunk_ms_median": 327.485,
+      "chunk_ms_p90": 336.29,
+      "n_chunks": 2676,
+      "tasks": {
+        "0": {
+          "instruction": "open the middle drawer of the cabinet",
+          "successes": 19,
+          "n": 20,
+          "rate": 0.95,
+          "ci95": [
+            0.7638641064874331,
+            0.9911187805671268
+          ],
+          "mean_steps_success": 134.21052631578948
+        },
+        "1": {
+          "instruction": "put the bowl on the stove",
+          "successes": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps_success": 88.1
+        },
+        "2": {
+          "instruction": "put the wine bottle on top of the cabinet",
+          "successes": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps_success": 89.9
+        },
+        "3": {
+          "instruction": "open the top drawer and put the bowl inside",
+          "successes": 16,
+          "n": 20,
+          "rate": 0.8,
+          "ci95": [
+            0.5839782779742401,
+            0.9193436467288
+          ],
+          "mean_steps_success": 191.9375
+        },
+        "4": {
+          "instruction": "put the bowl on top of the cabinet",
+          "successes": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps_success": 84.2
+        },
+        "5": {
+          "instruction": "push the plate to the front of the stove",
+          "successes": 19,
+          "n": 20,
+          "rate": 0.95,
+          "ci95": [
+            0.7638641064874331,
+            0.9911187805671268
+          ],
+          "mean_steps_success": 133.8421052631579
+        },
+        "6": {
+          "instruction": "put the cream cheese in the bowl",
+          "successes": 10,
+          "n": 20,
+          "rate": 0.5,
+          "ci95": [
+            0.2992949144298199,
+            0.7007050855701801
+          ],
+          "mean_steps_success": 110.5
+        },
+        "7": {
+          "instruction": "turn on the stove",
+          "successes": 20,
+          "n": 20,
+          "rate": 1.0,
+          "ci95": [
+            0.8388698745050667,
+            1.0
+          ],
+          "mean_steps_success": 76.75
+        },
+        "8": {
+          "instruction": "put the bowl on the plate",
+          "successes": 19,
+          "n": 20,
+          "rate": 0.95,
+          "ci95": [
+            0.7638641064874331,
+            0.9911187805671268
+          ],
+          "mean_steps_success": 78.73684210526316
+        },
+        "9": {
+          "instruction": "put the wine bottle on the rack",
+          "successes": 16,
+          "n": 20,
+          "rate": 0.8,
+          "ci95": [
+            0.5839782779742401,
+            0.9193436467288
+          ],
+          "mean_steps_success": 134.0625
+        }
+      }
+    },
+    "libero_10": {
+      "successes": 141,
+      "n": 200,
+      "rate": 0.705,
+      "ci95": [
+        0.6384115802925058,
+        0.7638615572809827
+      ],
+      "chunk_ms_median": 327.35,
+      "chunk_ms_p90": 335.6,
+      "n_chunks": 6607,
+      "tasks": {
+        "0": {
+          "instruction": "put both the alphabet soup and the tomato sauce in the basket",
+          "successes": 4,
+          "n": 20,
+          "rate": 0.2,
+          "ci95": [
+            0.0806563532712,
+            0.41602172202575993
+          ],
+          "mean_steps_success": 281.75
+        },
+        "1": {
+          "instruction": "put both the cream cheese box and the butter in the basket",
+          "successes": 18,
+          "n": 20,
+          "rate": 0.9,
+          "ci95": [
+            0.6989617935882066,
+            0.9721341060158468
+          ],
+          "mean_steps_success": 254.61111111111111
+        },
+        "2": {
+          "instruction": "turn on the stove and put the moka pot on it",
+          "successes": 19,
+          "n": 20,
+          "rate": 0.95,
+          "ci95": [
+            0.7638641064874331,
+            0.9911187805671268
+          ],
+          "mean_steps_success": 240.52631578947367
+        },
+        "3": {
+          "instruction": "put the black bowl in the bottom drawer of the cabinet and close it",
+          "successes": 18,
+          "n": 20,
+          "rate": 0.9,
+          "ci95": [
+            0.6989617935882066,
+            0.9721341060158468
+          ],
+          "mean_steps_success": 234.77777777777777
+        },
+        "4": {
+          "instruction": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+          "successes": 12,
+          "n": 20,
+          "rate": 0.6,
+          "ci95": [
+            0.3865779423152061,
+            0.7811960325858074
+          ],
+          "mean_steps_success": 225.41666666666666
+        },
+        "5": {
+          "instruction": "pick up the book and place it in the back compartment of the caddy",
+          "successes": 19,
+          "n": 20,
+          "rate": 0.95,
+          "ci95": [
+            0.7638641064874331,
+            0.9911187805671268
+          ],
+          "mean_steps_success": 170.42105263157896
+        },
+        "6": {
+          "instruction": "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+          "successes": 10,
+          "n": 20,
+          "rate": 0.5,
+          "ci95": [
+            0.2992949144298199,
+            0.7007050855701801
+          ],
+          "mean_steps_success": 231.2
+        },
+        "7": {
+          "instruction": "put both the alphabet soup and the cream cheese box in the basket",
+          "successes": 14,
+          "n": 20,
+          "rate": 0.7,
+          "ci95": [
+            0.4810232237710206,
+            0.854524726031006
+          ],
+          "mean_steps_success": 249.78571428571428
+        },
+        "8": {
+          "instruction": "put both moka pots on the stove",
+          "successes": 10,
+          "n": 20,
+          "rate": 0.5,
+          "ci95": [
+            0.2992949144298199,
+            0.7007050855701801
+          ],
+          "mean_steps_success": 394.7
+        },
+        "9": {
+          "instruction": "put the yellow and white mug in the microwave and close it",
+          "successes": 17,
+          "n": 20,
+          "rate": 0.85,
+          "ci95": [
+            0.6395767041130426,
+            0.9476322080405041
+          ],
+          "mean_steps_success": 269.6470588235294
+        }
+      }
+    }
+  }
+}
