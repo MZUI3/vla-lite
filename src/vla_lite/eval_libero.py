@@ -103,12 +103,18 @@ def _is_success(info: dict) -> bool:
     return False
 
 
-def run_episode(pipe: Pipeline, vec_env, init_state: int, seed: int) -> dict:
-    """One rollout on a batch-1 SyncVectorEnv from a fixed LIBERO init state."""
+def run_episode(
+    pipe: Pipeline, vec_env, init_state: int, seed: int, instruction: str | None = None
+) -> dict:
+    """One rollout on a batch-1 SyncVectorEnv from a fixed LIBERO init state.
+
+    instruction: text given to the policy instead of the task's own instruction. Success is
+    still judged by the task's own goal.
+    """
     env = vec_env.envs[0]
     env.init_state_id = init_state
     max_steps = env._max_episode_steps
-    task = env.task_description
+    task = env.task_description if instruction is None else instruction
 
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -141,7 +147,8 @@ def run_episode(pipe: Pipeline, vec_env, init_state: int, seed: int) -> dict:
             break
 
     return {
-        "task": task,
+        "task": env.task_description,
+        "instruction": task,
         "init_state": init_state,
         "seed": seed,
         "success": success,
@@ -175,11 +182,26 @@ def evaluate_suite(
     log=print,
     policy_overrides: dict | None = None,
     env_overrides: dict | None = None,
+    instruction_mode: str = "original",
 ) -> Pipeline:
-    """env_overrides: LiberoEnv config fields, e.g. {"observation_height": 256}."""
+    """env_overrides: LiberoEnv config fields, e.g. {"observation_height": 256}.
+
+    instruction_mode: "original", "empty" (no text), or "wrong" (the next task's instruction
+    from the same suite). Success is always judged by the episode's own task.
+    """
+    if instruction_mode not in ("original", "empty", "wrong"):
+        raise ValueError(f"unknown instruction_mode {instruction_mode!r}")
     env_cfg = LiberoEnvConfig(task=suite, task_ids=task_ids, **(env_overrides or {}))
     pipe = pipe or build_pipeline(model, env_cfg, policy_overrides=policy_overrides)
     envs = make_env(env_cfg, n_envs=1, use_async_envs=False)[suite]
+    instructions: dict[int, str | None] = dict.fromkeys(task_ids)
+    if instruction_mode == "empty":
+        instructions = dict.fromkeys(task_ids, "")
+    elif instruction_mode == "wrong":
+        from lerobot.envs.libero import _get_suite
+
+        suite_tasks = _get_suite(suite).tasks
+        instructions = {t: suite_tasks[(t + 1) % len(suite_tasks)].language for t in task_ids}
     done = load_done(jsonl)
     jsonl.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -188,7 +210,13 @@ def evaluate_suite(
             for ep in range(n_episodes):
                 if (suite, task_id, ep) in done:
                     continue
-                rec = run_episode(pipe, vec_env, init_state=ep, seed=seed + ep)
+                rec = run_episode(
+                    pipe,
+                    vec_env,
+                    init_state=ep,
+                    seed=seed + ep,
+                    instruction=instructions[task_id],
+                )
                 rec = {"suite": suite, "task_id": task_id, **rec}
                 with jsonl.open("a", encoding="utf-8") as f:
                     f.write(json.dumps(rec) + "\n")

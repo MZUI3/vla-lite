@@ -36,10 +36,15 @@ def main():
     ap.add_argument("--model", default="lerobot/smolvla_libero")
     ap.add_argument("--iters", type=int, default=20)
     ap.add_argument("--task", default="pick up the black bowl and place it on the plate")
+    ap.add_argument(
+        "--num-steps", type=int, default=None, help="flow-matching denoise steps (default: config)"
+    )
     args = ap.parse_args()
 
     policy, pre, _ = load_smolvla(args.model)
     cfg = policy.config
+    if args.num_steps is not None:
+        cfg.num_steps = args.num_steps
     batch = pre(dummy_observation(policy, args.task))
 
     for _ in range(3):  # warmup
@@ -72,7 +77,8 @@ def main():
     out = ROOT / "results" / "profile"
     out.mkdir(parents=True, exist_ok=True)
     gpu = torch.cuda.get_device_name(0).replace("NVIDIA GeForce ", "").replace(" ", "")
-    path = out / f"{args.model.replace('/', '_')}__{gpu}.json"
+    steps_tag = f"__steps{args.num_steps}" if args.num_steps is not None else ""
+    path = out / f"{args.model.replace('/', '_')}__{gpu}{steps_tag}.json"
     path.write_text(
         json.dumps(
             {
