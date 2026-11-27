@@ -1,0 +1,42 @@
+{
+  "condition": "q_all8",
+  "model": "lerobot/smolvla_libero",
+  "policy_overrides": {
+    "n_action_steps": 10
+  },
+  "seed": 1000,
+  "instruction_mode": "original",
+  "delay_steps": null,
+  "quant": "all:8",
+  "suites": [
+    "libero_spatial",
+    "libero_object",
+    "libero_goal",
+    "libero_10"
+  ],
+  "tasks": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "n_episodes_per_task": 5,
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "torch": "2.11.0+cu128",
+  "lerobot": "0.6.1",
+  "git_commit": "0ef61f2",
+  "started": "2026-11-27 15:09:29",
+  "quant_info": {
+    "component": "all",
+    "bits": 8,
+    "layers": 304,
+    "params_m": 401.77024,
+    "relative_weight_error": 0.011431660543136062
+  }
+}

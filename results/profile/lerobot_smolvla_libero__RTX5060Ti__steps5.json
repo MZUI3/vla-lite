@@ -1,0 +1,75 @@
+{
+  "model": "lerobot/smolvla_libero",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "torch": "2.11.0+cu128",
+  "param_dtypes": [
+    "torch.bfloat16",
+    "torch.float32"
+  ],
+  "params_m": {
+    "vision encoder": 86.433024,
+    "projections / other": 60.740432,
+    "language model": 204.62688,
+    "action expert": 98.24584
+  },
+  "cameras": 2,
+  "num_steps": 5,
+  "chunk_size": 50,
+  "end_to_end_ms": {
+    "median": 150.55319999964922,
+    "min": 148.89280000033978,
+    "all": [
+      148.89280000033978,
+      148.98989999983314,
+      149.59619999990537,
+      149.72130000023753,
+      149.81840000018565,
+      149.87850000034086,
+      149.96860000019296,
+      150.0520000004144,
+      150.25219999961337,
+      150.4555999999866,
+      150.55319999964922,
+      150.69850000008955,
+      150.81970000028377,
+      151.1568000000807,
+      151.88690000013594,
+      152.67180000000735,
+      153.7938999999824,
+      154.6278999999231,
+      157.41769999976896,
+      158.32330000012007
+    ]
+  },
+  "peak_vram_gb": 0.8987960815429688,
+  "stages": {
+    "vision encoder": {
+      "calls_per_chunk": 2.0,
+      "ms_per_chunk": 19.281400000045323
+    },
+    "connector": {
+      "calls_per_chunk": 2.0,
+      "ms_per_chunk": 0.42133500003274094
+    },
+    "embed_prefix": {
+      "calls_per_chunk": 1.0,
+      "ms_per_chunk": 20.218550000095092
+    },
+    "denoise_step": {
+      "calls_per_chunk": 5.0,
+      "ms_per_chunk": 106.48556999997254
+    },
+    "sample_actions (total)": {
+      "calls_per_chunk": 1.0,
+      "ms_per_chunk": 149.89268499996342
+    },
+    "prefix LM pass (KV cache)": {
+      "calls_per_chunk": 1,
+      "ms_per_chunk": 22.564879999981713
+    },
+    "expert forward (denoise)": {
+      "calls_per_chunk": 5,
+      "ms_per_chunk": 102.32923499993376
+    }
+  }
+}
