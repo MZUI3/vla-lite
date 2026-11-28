@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The full environment (CUDA PyTorch, LeRobot, LIBERO, MuJoCo) is not installed here.
+      # CI covers lint and the unit tests that need neither a GPU nor the simulator;
+      # tests/test_run_episode_fake_env.py skips itself without CUDA.
+      - name: Install lint and CPU test dependencies
+        run: |
+          pip install ruff==0.17.2 pytest numpy
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Unit tests (CPU)
+        run: pytest -q
