@@ -1,5 +1,7 @@
 # vla-lite
 
+[![CI](https://github.com/MZUI3/vla-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/MZUI3/vla-lite/actions/workflows/ci.yml)
+
 English | [한국어](README.ko.md)
 
 vla-lite measures where SmolVLA, a vision-language-action model with about 450M parameters, spends its inference time on the LIBERO benchmark, and which parts of that computation can be reduced without lowering the closed-loop success rate. A policy acts on its own outputs, so a change that looks harmless in offline error can still fail in closed loop, and outcomes of single episodes flip from run to run. For that reason every change is judged by rerunning the same episodes as the baseline and comparing the two runs episode by episode. The model, the checkpoint and the simulator come from [LeRobot](https://github.com/huggingface/lerobot) and [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO). The evaluation harness, latency injection, per-component weight quantization, stage profiler and statistics are part of this repository.

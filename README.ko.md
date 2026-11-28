@@ -1,5 +1,7 @@
 # vla-lite
 
+[![CI](https://github.com/MZUI3/vla-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/MZUI3/vla-lite/actions/workflows/ci.yml)
+
 [English](README.md) | 한국어
 
 vla-lite는 SmolVLA가 LIBERO 벤치마크에서 추론 시간을 어디에 쓰는지 측정하고, 그 계산 가운데 어느 부분을 줄여도 closed-loop 성공률이 떨어지지 않는지 확인하는 저장소입니다. SmolVLA는 파라미터가 약 4.5억 개인 VLA(vision-language-action) 모델입니다. 정책은 자기가 낸 행동의 결과를 다시 입력으로 받기 때문에, 오프라인 오차로는 문제없어 보이는 변경도 closed-loop에서는 실패할 수 있습니다. 에피소드 하나하나의 결과도 실행할 때마다 달라집니다. 그래서 모든 변경은 기준선과 같은 에피소드를 다시 돌린 뒤 두 실행을 에피소드 단위로 비교해 판단합니다. 모델, 체크포인트, 시뮬레이터는 [LeRobot](https://github.com/huggingface/lerobot)과 [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO)에서 가져왔고, 평가 하네스, 지연 주입, 구성요소별 가중치 양자화, 단계별 프로파일러, 통계는 이 저장소에 들어 있습니다.
