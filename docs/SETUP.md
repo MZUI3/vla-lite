@@ -51,7 +51,7 @@ uv run python scripts/run_lerobot.py eval --policy.path=lerobot/smolvla_libero \
 
 ### Windows: 경로에 한글이 있으면 LIBERO가 안 열림
 
-`Error opening file '...\robosuite\models\assets\robots\panda\meshes\link0.stl'`이 나는데 파일은 실제로 있는 경우다. MuJoCo가 Windows에서 비ASCII 경로를 열지 못한다. 레포를 영문 경로에 clone한다(예: `C:\dev\vla-lite`). 경로를 바꿀 수 없으면 venv만 영문 경로로 둔다.
+`Error opening file '...\robosuite\models\assets\robots\panda\meshes\link0.stl'`이 나는데 파일은 실제로 있는 경우다. MuJoCo가 Windows에서 비ASCII 경로를 열지 못한다. 저장소를 영문 경로에 clone한다(예: `C:\dev\vla-lite`). 경로를 바꿀 수 없으면 venv만 영문 경로로 둔다.
 
 ```powershell
 $env:UV_PROJECT_ENVIRONMENT = "C:\venvs\vla-lite"; uv sync
@@ -86,7 +86,7 @@ Windows **스마트 앱 컨트롤**(Smart App Control)이 서명되지 않은 DL
 
 ### Windows에서 LIBERO 설치
 
-LeRobot의 `libero` extra는 Linux에서만 `hf-libero`를 설치한다. 이 레포는 `hf-libero`를 직접 의존성에 넣고, Windows에서 빌드되지 않는 EGL 헬퍼(`egl-probe`, `hf-egl-probe`)는 `pyproject.toml`의 `override-dependencies`로 Linux 전용으로 돌렸다. Windows에서는 MuJoCo가 EGL 대신 glfw/WGL로 렌더링한다.
+LeRobot의 `libero` extra는 Linux에서만 `hf-libero`를 설치한다. 이 저장소는 `hf-libero`를 직접 의존성에 넣고, Windows에서 빌드되지 않는 EGL 헬퍼(`egl-probe`, `hf-egl-probe`)는 `pyproject.toml`의 `override-dependencies`로 Linux 전용으로 돌렸다. Windows에서는 MuJoCo가 EGL 대신 glfw/WGL로 렌더링한다.
 
 ### Linux 헤드리스 서버
 
