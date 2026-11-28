@@ -1,6 +1,9 @@
 # vla-lite
 
 [![CI](https://github.com/MZUI3/vla-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/MZUI3/vla-lite/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![PyTorch 2.7+](https://img.shields.io/badge/PyTorch-2.7%2B-EE4C2C?logo=pytorch&logoColor=white)
+[![License: MIT](https://img.shields.io/github/license/MZUI3/vla-lite)](LICENSE)
 
 [English](README.md) | 한국어
 
