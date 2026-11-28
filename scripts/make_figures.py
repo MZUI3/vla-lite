@@ -2,7 +2,7 @@
 
 uv run python scripts/make_figures.py
 
-Reads results/profile/*.json and results/diag/** and writes docs/figures/*.png.
+Reads results/profile/*.json, results/diag/** and results/exp/**, writes docs/figures/*.png.
 """
 
 import json
@@ -238,8 +238,225 @@ def eval_gap():
     plt.close(fig)
 
 
+# --- sensitivity experiments (results/exp), each paired with the baseline episodes -------------
+
+EXP = ROOT / "results/exp"
+BASELINE = ROOT / "results/eval/lerobot_smolvla_libero__nact10/episodes.jsonl"
+MARKER = {"markersize": 6.5, "markeredgecolor": SURFACE, "markeredgewidth": 1.5}
+TITLE = {"fontsize": 10.5, "fontweight": "bold", "color": INK, "loc": "left", "pad": 22}
+LEGEND = {"fontsize": 8, "frameon": False, "labelcolor": INK2, "borderaxespad": 0.3}
+
+
+def _episodes(path: Path) -> dict[tuple, bool]:
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            r = json.loads(line)
+            out[(r["suite"], r["task_id"], r["init_state"])] = r["success"]
+    return out
+
+
+def _rate(ok: list[bool]) -> tuple[float, float, float, int]:
+    """(rate, ci_lo, ci_hi) in percent, and n."""
+    lo, hi = wilson_ci(sum(ok), len(ok))
+    return 100 * sum(ok) / len(ok), 100 * lo, 100 * hi, len(ok)
+
+
+def _conditions(names: list[str | None], suites: tuple[str, ...] | None = None) -> list[tuple]:
+    """Success rate of each condition (None = baseline) on the episodes all of them have run.
+
+    Conditions may hold different numbers of episodes (one extended to 800, another stopped
+    early); a figure compares them on the common set only.
+    """
+    recs = [_episodes(BASELINE if n is None else EXP / n / "episodes.jsonl") for n in names]
+    keys = set.intersection(*(set(r) for r in recs))
+    keys = sorted(k for k in keys if suites is None or k[0] in suites)
+    return [_rate([r[k] for k in keys]) for r in recs]
+
+
+def _subtitle(ax, text):
+    ax.text(0, 1.04, text, transform=ax.transAxes, fontsize=8, color=MUTED)
+
+
+def _ci_series(ax, xs, rates, color, label=None):
+    for x, (_, lo, hi, _) in zip(xs, rates, strict=True):
+        ax.plot([x, x], [lo, hi], color=color, linewidth=1.2, alpha=0.45)
+    ax.plot(xs, [r[0] for r in rates], "-o", color=color, linewidth=1.6, label=label, **MARKER)
+
+
+def _vertical_grid(ax):
+    style_axes(ax)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+
+
+def flow_steps():
+    """Fewer denoise iterations: latency falls 3x, closed-loop success does not move."""
+    counts = [10, 5, 3, 2, 1]
+    tags = ["RTX5060Ti", *(f"RTX5060Ti__steps{n}" for n in counts[1:])]
+    names = ["비전 인코더", "언어 모델", "action expert (denoise)", "기타"]
+    colors = [ORANGE, AQUA, BLUE, NEUTRAL]
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(9, 3.5), dpi=200)
+    fig.subplots_adjust(left=0.07, right=0.98, top=0.80, bottom=0.15, wspace=0.24)
+
+    # left: latency by stage for each iteration count (stacked bars on a common baseline)
+    ys = list(range(len(counts)))[::-1]
+    medians = []
+    for y, tag in zip(ys, tags, strict=True):
+        _, parts = _profile_parts(tag)
+        path = ROOT / f"results/profile/lerobot_smolvla_libero__{tag}.json"
+        medians.append(json.loads(path.read_text())["end_to_end_ms"]["median"])
+        x = 0.0
+        for ms, color, name in zip(parts, colors, names, strict=True):
+            a.barh(
+                y,
+                ms,
+                left=x,
+                height=0.42,
+                color=color,
+                edgecolor=SURFACE,
+                linewidth=1.5,
+                label=name if y == ys[0] else None,
+            )
+            x += ms
+        a.text(x + 4, y, f"{medians[-1]:.0f}ms", fontsize=8.5, color=INK, va="center")
+    a.set_yticks(ys, [f"{n}회" for n in counts])
+    a.set_xlim(0, 235)
+    a.set_ylim(-0.6, len(counts) - 0.4)
+    a.set_xticks([0, 50, 100, 150, 200])
+    a.set_xlabel(
+        "chunk 1회 추론 지연 (ms). 세로선 간격 50ms가 제어 1스텝", fontsize=8.5, color=INK2
+    )
+    a.set_ylabel("denoise 반복 횟수", fontsize=8.5, color=INK2)
+    a.set_title(f"지연: {medians[0]:.0f}ms가 {medians[-1]:.0f}ms로 줄어든다", **TITLE)
+    _subtitle(a, "RTX 5060 Ti · 단계별 평균. 막대 끝 숫자는 전체 지연의 중앙값")
+    _vertical_grid(a)
+    a.legend(loc="lower right", handlelength=1.0, handleheight=0.9, **LEGEND)
+
+    # right: closed-loop success on the same episodes
+    rates = _conditions([None, *(f"steps{n}" for n in counts[1:])])
+    xs = list(range(len(counts)))
+    b.axhline(rates[0][0], color=AXIS, linewidth=1.0)
+    _ci_series(b, xs, rates, BLUE)
+    for i, ha in ((0, "left"), (len(xs) - 1, "right")):
+        dx = 0.12 if ha == "left" else -0.12
+        b.text(xs[i] + dx, rates[i][0] + 9, f"{rates[i][0]:.1f}%", fontsize=8.5, color=INK, ha=ha)
+    b.set_xlim(-0.4, len(counts) - 0.6)
+    b.set_ylim(0, 100)
+    b.set_xticks(xs, [f"{n}회" for n in counts])
+    b.set_yticks([0, 25, 50, 75, 100])
+    b.set_xlabel("denoise 반복 횟수", fontsize=8.5, color=INK2)
+    b.set_ylabel("성공률 (%)", fontsize=8.5, color=INK2)
+    b.set_title("성공률: 1회까지 줄여도 유지된다", **TITLE)
+    _subtitle(b, f"같은 {rates[0][3]}개 에피소드. 세로선은 95% 신뢰구간, 가로선은 10회(기준선)")
+    style_axes(b)
+
+    fig.savefig(OUT / "flow_steps.png")
+    plt.close(fig)
+
+
+def delay():
+    """Injected inference latency vs. closed-loop success."""
+    conds = [(0, None), (100, "delay2"), (200, "delay4"), (500, "delay10")]
+    xs = [ms for ms, _ in conds]
+    ticks = ["0", "100ms", "200ms\n(RTX 5060 Ti)", "500ms\n(RTX 3060)"]
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(9, 3.6), dpi=200)
+    fig.subplots_adjust(left=0.07, right=0.98, top=0.80, bottom=0.19, wspace=0.24)
+
+    rates = _conditions([name for _, name in conds])
+    _ci_series(a, xs, rates, BLUE)
+    for i in (0, 2, 3):
+        a.text(xs[i] + 12, rates[i][0] + 8, f"{rates[i][0]:.1f}%", fontsize=8.5, color=INK)
+    a.set_title("지연이 길수록 성공률이 떨어진다", **TITLE)
+    _subtitle(
+        a, f"같은 {rates[0][3]}개 에피소드. 세로선은 95% 신뢰구간. 괄호는 그 지연이 나오는 GPU"
+    )
+
+    groups = [
+        (("libero_spatial", "libero_object", "libero_goal"), "Spatial · Object · Goal", BLUE),
+        (("libero_10",), "Long", ORANGE),
+    ]
+    for suites, name, color in groups:
+        rs = _conditions([name for _, name in conds], suites)
+        _ci_series(b, xs, rs, color, label=f"{name} ({rs[0][3]}개)")
+        b.text(xs[-1] + 14, rs[-1][0], f"{rs[-1][0]:.0f}%", fontsize=8.5, color=INK, va="center")
+    b.set_title("긴 작업이 더 많이 잃는다", **TITLE)
+    _subtitle(b, "suite별. Long은 한 에피소드에서 두 가지 일을 이어서 하는 작업")
+    b.legend(loc="lower left", handlelength=1.6, **LEGEND)
+
+    for ax in (a, b):
+        ax.set_xlim(-30, 580)
+        ax.set_ylim(0, 100)
+        ax.set_xticks(xs, ticks)
+        ax.set_yticks([0, 25, 50, 75, 100])
+        ax.set_xlabel("주입한 추론 지연", fontsize=8.5, color=INK2)
+        ax.set_ylabel("성공률 (%)", fontsize=8.5, color=INK2)
+        style_axes(ax)
+
+    fig.savefig(OUT / "delay.png")
+    plt.close(fig)
+
+
+def quantization():
+    """Per-component weight quantization: offline chunk error next to closed-loop success."""
+    rows = [
+        ("원본", None, ""),
+        ("전체 8비트", "q_all8", "__q_all8"),
+        ("action expert 4비트", "q_expert4", "__q_expert4"),
+        ("비전 인코더 4비트", "q_vision4", "__q_vision4"),
+        ("언어 모델 4비트", "q_lm4", "__q_lm4"),
+    ]
+    ys = list(range(len(rows)))[::-1]
+
+    def offline(tag):
+        path = ROOT / f"results/diag/offline_chunk_error__lerobot_smolvla_libero{tag}.json"
+        d = json.loads(path.read_text())["overall"]
+        return sum(d["motion_err_by_h"]) / len(d["motion_err_by_h"]), d["n"]
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(9, 3.3), dpi=200)
+    fig.subplots_adjust(left=0.17, right=0.98, top=0.79, bottom=0.16, wspace=0.12)
+
+    errs = [offline(tag) for _, _, tag in rows]
+    a.barh(ys, [e for e, _ in errs], height=0.42, color=BLUE)
+    box = {"facecolor": SURFACE, "edgecolor": "none", "pad": 1.5}  # keeps gridlines off the text
+    for y, (e, _) in zip(ys, errs, strict=True):
+        a.text(e + 0.004, y, f"{e:.3f}", fontsize=8.5, color=INK, va="center", bbox=box)
+    a.set_yticks(ys, [name for name, _, _ in rows])
+    a.set_xlim(0, 0.3)
+    a.set_xticks([0, 0.1, 0.2, 0.3])
+    a.set_xlabel("오프라인 예측 오차 (행동 표준편차 단위)", fontsize=8.5, color=INK2)
+    a.set_title("오프라인: 비전과 언어 모델이 함께 나빠진다", **TITLE)
+    _subtitle(a, f"학습 데이터 관측 {errs[0][1]}개, 예측 chunk와 데모 행동의 차이")
+
+    rates = _conditions([name for _, name, _ in rows])
+    b.axvline(rates[0][0], color=AXIS, linewidth=1.0)
+    for y, (rate, lo, hi, _) in zip(ys, rates, strict=True):
+        b.plot([lo, hi], [y, y], color=BLUE, linewidth=1.2, alpha=0.45)
+        b.plot(rate, y, "o", color=BLUE, **MARKER)
+        b.text(rate, y + 0.28, f"{rate:.1f}%", fontsize=8.5, color=INK, ha="center")
+    b.set_yticks(ys, [""] * len(rows))
+    b.set_xlim(0, 100)
+    b.set_xticks([0, 25, 50, 75, 100])
+    b.set_xlabel("closed-loop 성공률 (%)", fontsize=8.5, color=INK2)
+    b.set_title("closed-loop: 언어 모델만 무너진다", **TITLE)
+    _subtitle(b, f"같은 {rates[0][3]}개 에피소드. 가로선은 95% 신뢰구간, 세로선은 원본")
+
+    for ax in (a, b):
+        ax.set_ylim(-0.6, len(rows) - 0.3)
+        _vertical_grid(ax)
+    a.tick_params(axis="y", labelsize=8.5, labelcolor=INK2)
+
+    fig.savefig(OUT / "quantization.png")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     latency_breakdown()
     eval_gap()
+    flow_steps()
+    delay()
+    quantization()
     print(f"saved {sorted(p.name for p in OUT.glob('*.png'))} to {OUT.relative_to(ROOT)}")
