@@ -1,16 +1,16 @@
-# 실험 실행 안내
+# 실험 재현 안내
 
-기준선(`n_action_steps=10`, 82.5%, 800 에피소드)을 확정한 뒤 돌릴 실험이다. 위에서부터 순서대로 돌린다.
+기준선(`n_action_steps=10`, 82.5%, 800 에피소드)을 확정한 뒤의 실험을 다시 돌리는 방법이다. 결과와 해석은 [results.md](results.md)에 있다.
 
-모든 closed-loop 실험은 설정 하나만 바꾸고 기준선과 **같은 에피소드**(suite / 작업 / 초기 상태 / 시드)를 다시 돌려, 기준선 기록과 짝지어 비교한다. 에피소드 단위 결과는 GPU와 수치 설정이 같아야 비교할 수 있으므로([eval_gap.md](eval_gap.md)의 재현성 절), **기준선을 측정한 PC(RTX 5060 Ti)에서 돌린다.**
+모든 closed-loop 실험은 설정 하나만 바꾸고 기준선과 **같은 에피소드**(suite / 작업 / 초기 상태 / 시드)를 다시 돌려, 기준선 기록과 짝지어 비교한다. 에피소드 단위 결과는 GPU와 수치 설정이 같아야 비교할 수 있으므로([eval_gap.md](eval_gap.md)의 재현성 절), **기준선을 측정한 PC에서 돌린다.** 이 레포의 기록은 RTX 5060 Ti에서 나왔다. 다른 PC에서는 기준선(`eval_baseline.py`)부터 다시 측정한다.
 
-> **진행 상태:** 1~6(`check`, `seed`, `flow`, `delay`, `quant`, `lang`)과 8(지연·오프라인 오차)은 끝났다. 결과는 [results.md](results.md)에 있다. 남은 것은 아래 "다음에 돌릴 것"이다.
+> **진행 상태:** 1~6(`check`, `seed`, `flow`, `delay`, `quant`, `lang`)과 8(지연·오프라인 오차)은 끝났다. 7(`exec`)은 일부만 돌았고, 조합 실험과 9(파인튜닝)는 돌리지 않았다.
 >
 > 새 PC에서 처음 돌릴 때는 0단계(자체 점검)와 1단계(`check`)를 반드시 먼저 돌린다. 여기서 실패하면 뒤 단계는 돌리지 않는다.
 
-## 다음에 돌릴 것
+## 아직 돌리지 않은 실험
 
-위에서부터 우선순위 순이다. 한 번에 하나씩 돌린다(동시에 돌리면 에피소드 기록의 지연 값이 부풀려진다).
+코드는 준비돼 있다. 위에서부터 우선순위 순이고, 한 번에 하나씩 돌린다(동시에 돌리면 에피소드 기록의 지연 값이 부풀려진다).
 
 ```bash
 # 1. 경량화가 지연으로 잃은 성공률을 되찾는가 (어림 2~3시간)
@@ -18,16 +18,15 @@
 #    기대되는 차이가 3%p 안팎이라 작업당 20개(800 에피소드)로 돌린다. delay4는 이미 있는 200개에 이어서 돈다.
 uv run python scripts/run_experiments.py --adhoc steps1_delay2:num_steps=1,delay=2 delay4:delay=4 --n-episodes 20
 
-# 2. 중단된 실행 길이 실험 이어서 (어림 1.5~2시간). nact5는 Long suite부터 이어서 돈다
+# 2. 실행 길이 실험의 나머지 (어림 1.5~2시간). nact5는 Long suite부터 이어서 돈다
 uv run python scripts/run_experiments.py --groups exec
 
-# 3. 자체 점검 결과 기록 (5분). 통과 개수를 커밋 메시지에 적는다
-uv run pytest -q
-
-# 4. 직접 파인튜닝 (아래 9절)
+# 3. 직접 파인튜닝 (아래 9절)
 ```
 
 1번의 비교는 `--report-only` 표에서 `steps1_delay2`와 `delay4`의 성공률을 본다. 둘 다 같은 800개 에피소드의 기준선과 짝지어지므로, 기준선 대비 개선 / 악화 수의 차이로 읽는다.
+
+GPU가 필요한 통합 테스트(`tests/test_run_episode_fake_env.py`)는 통과 기록을 남기지 못했다. CPU 단위 테스트(`test_chunk_exec.py`, `test_quantize.py`)는 CI에서 돈다.
 
 ## 0. 받기와 자체 점검 (5분)
 
@@ -89,7 +88,7 @@ uv run python scripts/run_experiments.py --report-only                   # 표�
 | 2 | 87ms | 2 | `steps2_delay2:num_steps=2,delay=2` |
 | 1 | 65ms | 2 | `steps1_delay2:num_steps=1,delay=2` |
 
-기준선에 지연 4스텝을 건 `delay4`와 비교하면 "경량화가 지연으로 잃은 성공률을 얼마나 되찾는가"가 나온다. 이 프로젝트의 핵심 그래프다. 먼저 돌릴 조건과 에피소드 수는 위 "다음에 돌릴 것" 1번에 있다.
+기준선에 지연 4스텝을 건 `delay4`와 비교하면 "경량화가 지연으로 잃은 성공률을 얼마나 되찾는가"가 나온다. 이 프로젝트의 핵심 그래프다. 먼저 돌릴 조건과 에피소드 수는 위 "아직 돌리지 않은 실험" 1번에 있다.
 
 ## 8. 시뮬레이터 없이 재는 것 (다른 실행과 겹치지 않게)
 
@@ -133,15 +132,9 @@ uv run python scripts/finetune_libero.py --resume    # 중단 후 이어서
 uv run python scripts/eval_baseline.py --model outputs/train/smolvla_libero_repro/checkpoints/025000/pretrained_model --n-action-steps 10 --n-episodes 20 --tag repro_nact10
 ```
 
-## 끝나면
+## 결과 기록
 
-```bash
-git add results
-git commit -m "experiments: results from 5060 Ti"
-git push
-```
-
-`outputs/`(체크포인트, 영상)는 커밋하지 않는다. 파인튜닝한 모델을 가져오려면 `pretrained_model` 폴더를 USB로 옮긴다.
+실행 결과는 `results/`에 쌓이고 커밋 대상이다(형식은 [results/README.md](../results/README.md)). `outputs/`(체크포인트, 영상)는 커밋하지 않는다.
 
 ## 구현 방식 요약
 

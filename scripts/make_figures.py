@@ -452,8 +452,58 @@ def quantization():
     plt.close(fig)
 
 
+def overview():
+    """Cost next to sensitivity, per component: the expensive part is the robust one."""
+    total, (vision, lm, denoise, _) = _profile_parts("RTX5060Ti")
+    rows = [
+        ("action expert", denoise, "q_expert4", BLUE),
+        ("비전 인코더", vision, "q_vision4", ORANGE),
+        ("언어 모델", lm, "q_lm4", AQUA),
+    ]
+    ys = list(range(len(rows)))[::-1]
+    base, *rates = _conditions([None, *(cond for _, _, cond, _ in rows)])
+
+    fig, (a, b) = plt.subplots(1, 2, figsize=(9, 2.9), dpi=200)
+    fig.subplots_adjust(left=0.13, right=0.98, top=0.76, bottom=0.19, wspace=0.12)
+
+    # left: share of one chunk inference
+    for y, (_, ms, _, color) in zip(ys, rows, strict=True):
+        a.barh(y, 100 * ms / total, height=0.42, color=color)
+        a.text(100 * ms / total + 1.5, y, f"{ms / total:.0%}", fontsize=8.5, color=INK, va="center")
+    a.set_yticks(ys, [name for name, _, _, _ in rows])
+    a.set_xlim(0, 100)
+    a.set_xlabel("chunk 1회 추론 지연에서의 비중 (%)", fontsize=8.5, color=INK2)
+    a.set_title("비용: 지연의 대부분은 action expert", **TITLE)
+    _subtitle(a, f"RTX 5060 Ti, 전체 {total:.0f}ms. 나머지 약 1%는 기타")
+
+    # right: closed-loop success with that component's weights at 4 bits
+    b.axvline(base[0], color=AXIS, linewidth=1.0)
+    b.text(base[0] + 1.5, ys[0] + 0.42, f"원본 {base[0]:.1f}%", fontsize=8, color=MUTED)
+    for y, (_, _, _, color), (rate, lo, hi, _) in zip(ys, rows, rates, strict=True):
+        b.plot([lo, hi], [y, y], color=color, linewidth=1.2, alpha=0.45)
+        b.plot(rate, y, "o", color=color, **MARKER)
+        b.text(lo - 2, y, f"{rate:.1f}%", fontsize=8.5, color=INK, ha="right", va="center")
+    b.set_yticks(ys, [""] * len(rows))
+    b.set_xlim(0, 100)
+    b.set_xlabel(
+        "그 구성요소의 가중치만 4비트일 때 closed-loop 성공률 (%)", fontsize=8.5, color=INK2
+    )
+    b.set_title("민감도: 무너지는 것은 언어 모델", **TITLE)
+    _subtitle(b, f"같은 {base[3]}개 에피소드. 가로선은 95% 신뢰구간, 세로선은 원본")
+
+    for ax in (a, b):
+        ax.set_ylim(-0.6, len(rows) - 0.3)
+        ax.set_xticks([0, 25, 50, 75, 100])
+        _vertical_grid(ax)
+    a.tick_params(axis="y", labelsize=8.5, labelcolor=INK2)
+
+    fig.savefig(OUT / "overview.png")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    overview()
     latency_breakdown()
     eval_gap()
     flow_steps()

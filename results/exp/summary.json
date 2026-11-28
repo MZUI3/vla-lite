@@ -125,160 +125,34 @@
       }
     }
   },
-  "seed2000": {
-    "successes": 165,
+  "delay10": {
+    "successes": 133,
     "n": 200,
-    "rate": 0.825,
+    "rate": 0.665,
     "ci95": [
-      0.7663545078991807,
-      0.8713955882539106
+      0.5970206277343806,
+      0.7267601903125736
     ],
     "baseline_rate_same_episodes": 0.82,
     "vs_baseline": {
       "n": 200,
-      "both": 152,
-      "only_a": 12,
-      "only_b": 13,
-      "neither": 23,
-      "p_value": 1.0
+      "both": 127,
+      "only_a": 37,
+      "only_b": 6,
+      "neither": 30,
+      "p_value": 1.636124125070637e-06
     },
-    "same_outcome": 175,
+    "same_outcome": 157,
     "same_steps": 42,
-    "chunk_ms_median": 260.73,
+    "chunk_ms_median": 229.42,
     "suites": {
       "libero_spatial": {
-        "successes": 39,
+        "successes": 31,
         "n": 50,
-        "rate": 0.78,
+        "rate": 0.62,
         "ci95": [
-          0.6475818431054045,
-          0.8724621377569771
-        ],
-        "baseline_rate_same_episodes": 0.8
-      },
-      "libero_object": {
-        "successes": 44,
-        "n": 50,
-        "rate": 0.88,
-        "ci95": [
-          0.7619492111337642,
-          0.9438247628937535
-        ],
-        "baseline_rate_same_episodes": 0.84
-      },
-      "libero_goal": {
-        "successes": 44,
-        "n": 50,
-        "rate": 0.88,
-        "ci95": [
-          0.7619492111337642,
-          0.9438247628937535
-        ],
-        "baseline_rate_same_episodes": 0.94
-      },
-      "libero_10": {
-        "successes": 38,
-        "n": 50,
-        "rate": 0.76,
-        "ci95": [
-          0.6258705062480763,
-          0.8570274759812779
-        ],
-        "baseline_rate_same_episodes": 0.7
-      }
-    }
-  },
-  "steps5": {
-    "successes": 166,
-    "n": 200,
-    "rate": 0.83,
-    "ci95": [
-      0.7718399896049648,
-      0.8757216464889435
-    ],
-    "baseline_rate_same_episodes": 0.82,
-    "vs_baseline": {
-      "n": 200,
-      "both": 158,
-      "only_a": 6,
-      "only_b": 8,
-      "neither": 28,
-      "p_value": 0.79052734375
-    },
-    "same_outcome": 186,
-    "same_steps": 57,
-    "chunk_ms_median": 160.48,
-    "suites": {
-      "libero_spatial": {
-        "successes": 40,
-        "n": 50,
-        "rate": 0.8,
-        "ci95": [
-          0.6696262789551477,
-          0.8875637005402612
-        ],
-        "baseline_rate_same_episodes": 0.8
-      },
-      "libero_object": {
-        "successes": 42,
-        "n": 50,
-        "rate": 0.84,
-        "ci95": [
-          0.7148551903823401,
-          0.9166267863791231
-        ],
-        "baseline_rate_same_episodes": 0.84
-      },
-      "libero_goal": {
-        "successes": 48,
-        "n": 50,
-        "rate": 0.96,
-        "ci95": [
-          0.8653966212204534,
-          0.9889613473391734
-        ],
-        "baseline_rate_same_episodes": 0.94
-      },
-      "libero_10": {
-        "successes": 36,
-        "n": 50,
-        "rate": 0.72,
-        "ci95": [
-          0.5833461285401034,
-          0.8252598564231963
-        ],
-        "baseline_rate_same_episodes": 0.7
-      }
-    }
-  },
-  "steps3": {
-    "successes": 156,
-    "n": 200,
-    "rate": 0.78,
-    "ci95": [
-      0.7176107720803744,
-      0.8318354646053661
-    ],
-    "baseline_rate_same_episodes": 0.82,
-    "vs_baseline": {
-      "n": 200,
-      "both": 151,
-      "only_a": 13,
-      "only_b": 5,
-      "neither": 31,
-      "p_value": 0.09625244140625
-    },
-    "same_outcome": 182,
-    "same_steps": 60,
-    "chunk_ms_median": 100.2,
-    "suites": {
-      "libero_spatial": {
-        "successes": 38,
-        "n": 50,
-        "rate": 0.76,
-        "ci95": [
-          0.6258705062480763,
-          0.8570274759812779
+          0.4815019502239357,
+          0.7413740415742278
         ],
         "baseline_rate_same_episodes": 0.8
       },
@@ -293,112 +167,6 @@
         "baseline_rate_same_episodes": 0.84
       },
       "libero_goal": {
-        "successes": 45,
-        "n": 50,
-        "rate": 0.9,
-        "ci95": [
-          0.7863950966521162,
-          0.956524876008429
-        ],
-        "baseline_rate_same_episodes": 0.94
-      },
-      "libero_10": {
-        "successes": 34,
-        "n": 50,
-        "rate": 0.68,
-        "ci95": [
-          0.5418944286372394,
-          0.792419559060006
-        ],
-        "baseline_rate_same_episodes": 0.7
-      }
-    }
-  },
-  "steps2": {
-    "successes": 164,
-    "n": 200,
-    "rate": 0.82,
-    "ci95": [
-      0.7608840628376157,
-      0.8670544933746589
-    ],
-    "baseline_rate_same_episodes": 0.82,
-    "vs_baseline": {
-      "n": 200,
-      "both": 153,
-      "only_a": 11,
-      "only_b": 11,
-      "neither": 25,
-      "p_value": 1.0
-    },
-    "same_outcome": 178,
-    "same_steps": 55,
-    "chunk_ms_median": 80.79,
-    "suites": {
-      "libero_spatial": {
-        "successes": 37,
-        "n": 50,
-        "rate": 0.74,
-        "ci95": [
-          0.6044657801100008,
-          0.8412862034863262
-        ],
-        "baseline_rate_same_episodes": 0.8
-      },
-      "libero_object": {
-        "successes": 44,
-        "n": 50,
-        "rate": 0.88,
-        "ci95": [
-          0.7619492111337642,
-          0.9438247628937535
-        ],
-        "baseline_rate_same_episodes": 0.84
-      },
-      "libero_goal": {
-        "successes": 46,
-        "n": 50,
-        "rate": 0.92,
-        "ci95": [
-          0.8116149745493629,
-          0.9684509967442093
-        ],
-        "baseline_rate_same_episodes": 0.94
-      },
-      "libero_10": {
-        "successes": 37,
-        "n": 50,
-        "rate": 0.74,
-        "ci95": [
-          0.6044657801100008,
-          0.8412862034863262
-        ],
-        "baseline_rate_same_episodes": 0.7
-      }
-    }
-  },
-  "steps1": {
-    "successes": 161,
-    "n": 200,
-    "rate": 0.805,
-    "ci95": [
-      0.744558352034882,
-      0.8539455843549424
-    ],
-    "baseline_rate_same_episodes": 0.82,
-    "vs_baseline": {
-      "n": 200,
-      "both": 152,
-      "only_a": 12,
-      "only_b": 9,
-      "neither": 27,
-      "p_value": 0.6636238098144531
-    },
-    "same_outcome": 179,
-    "same_steps": 44,
-    "chunk_ms_median": 61.53,
-    "suites": {
-      "libero_spatial": {
         "successes": 39,
         "n": 50,
         "rate": 0.78,
@@ -406,35 +174,15 @@
           0.6475818431054045,
           0.8724621377569771
         ],
-        "baseline_rate_same_episodes": 0.8
-      },
-      "libero_object": {
-        "successes": 40,
-        "n": 50,
-        "rate": 0.8,
-        "ci95": [
-          0.6696262789551477,
-          0.8875637005402612
-        ],
-        "baseline_rate_same_episodes": 0.84
-      },
-      "libero_goal": {
-        "successes": 45,
-        "n": 50,
-        "rate": 0.9,
-        "ci95": [
-          0.7863950966521162,
-          0.956524876008429
-        ],
         "baseline_rate_same_episodes": 0.94
       },
       "libero_10": {
-        "successes": 37,
+        "successes": 24,
         "n": 50,
-        "rate": 0.74,
+        "rate": 0.48,
         "ci95": [
-          0.6044657801100008,
-          0.8412862034863262
+          0.3479691239550571,
+          0.6148848774119157
         ],
         "baseline_rate_same_episodes": 0.7
       }
@@ -566,48 +314,164 @@
       }
     }
   },
-  "delay10": {
-    "successes": 133,
+  "lang_empty": {
+    "successes": 3,
     "n": 200,
-    "rate": 0.665,
+    "rate": 0.015,
     "ci95": [
-      0.5970206277343806,
-      0.7267601903125736
+      0.005114145184492387,
+      0.043166480556278884
     ],
     "baseline_rate_same_episodes": 0.82,
     "vs_baseline": {
       "n": 200,
-      "both": 127,
-      "only_a": 37,
-      "only_b": 6,
-      "neither": 30,
-      "p_value": 1.636124125070637e-06
+      "both": 3,
+      "only_a": 161,
+      "only_b": 0,
+      "neither": 36,
+      "p_value": 6.842277657836021e-49
     },
-    "same_outcome": 157,
-    "same_steps": 42,
-    "chunk_ms_median": 229.42,
+    "same_outcome": 39,
+    "same_steps": 36,
+    "chunk_ms_median": 265.0,
     "suites": {
       "libero_spatial": {
-        "successes": 31,
+        "successes": 0,
         "n": 50,
-        "rate": 0.62,
+        "rate": 0.0,
         "ci95": [
-          0.4815019502239357,
-          0.7413740415742278
+          0.0,
+          0.07135003417431873
         ],
         "baseline_rate_same_episodes": 0.8
       },
       "libero_object": {
-        "successes": 39,
+        "successes": 2,
         "n": 50,
-        "rate": 0.78,
+        "rate": 0.04,
         "ci95": [
-          0.6475818431054045,
-          0.8724621377569771
+          0.011038652660826577,
+          0.13460337877954667
         ],
         "baseline_rate_same_episodes": 0.84
       },
       "libero_goal": {
+        "successes": 0,
+        "n": 50,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.07135003417431873
+        ],
+        "baseline_rate_same_episodes": 0.94
+      },
+      "libero_10": {
+        "successes": 1,
+        "n": 50,
+        "rate": 0.02,
+        "ci95": [
+          0.0035391680889764604,
+          0.10495686471836953
+        ],
+        "baseline_rate_same_episodes": 0.7
+      }
+    }
+  },
+  "lang_wrong": {
+    "successes": 19,
+    "n": 200,
+    "rate": 0.095,
+    "ci95": [
+      0.06166261364986359,
+      0.14360265114397636
+    ],
+    "baseline_rate_same_episodes": 0.82,
+    "vs_baseline": {
+      "n": 200,
+      "both": 16,
+      "only_a": 148,
+      "only_b": 3,
+      "neither": 33,
+      "p_value": 4.021390280980787e-40
+    },
+    "same_outcome": 49,
+    "same_steps": 29,
+    "chunk_ms_median": 265.68,
+    "instruction_followed": {
+      "successes": 46,
+      "n": 130,
+      "rate": 0.35384615384615387,
+      "ci95": [
+        0.2769231466844021,
+        0.4391591476097486
+      ]
+    },
+    "original_task_done_when_judged": 0.05384615384615385,
+    "suites": {
+      "libero_spatial": {
+        "successes": 0,
+        "n": 50,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.07135003417431873
+        ],
+        "baseline_rate_same_episodes": 0.8
+      },
+      "libero_object": {
+        "successes": 19,
+        "n": 50,
+        "rate": 0.38,
+        "ci95": [
+          0.2586259584257722,
+          0.5184980497760643
+        ],
+        "baseline_rate_same_episodes": 0.84
+      },
+      "libero_goal": {
+        "successes": 0,
+        "n": 50,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.07135003417431873
+        ],
+        "baseline_rate_same_episodes": 0.94
+      },
+      "libero_10": {
+        "successes": 0,
+        "n": 50,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.07135003417431873
+        ],
+        "baseline_rate_same_episodes": 0.7
+      }
+    }
+  },
+  "nact5": {
+    "successes": 128,
+    "n": 155,
+    "rate": 0.8258064516129032,
+    "ci95": [
+      0.7584194837210603,
+      0.8774340961975504
+    ],
+    "baseline_rate_same_episodes": 0.8387096774193549,
+    "vs_baseline": {
+      "n": 155,
+      "both": 120,
+      "only_a": 10,
+      "only_b": 8,
+      "neither": 17,
+      "p_value": 0.8145294189453125
+    },
+    "same_outcome": 137,
+    "same_steps": 32,
+    "chunk_ms_median": 259.21,
+    "suites": {
+      "libero_spatial": {
         "successes": 39,
         "n": 50,
         "rate": 0.78,
@@ -615,17 +479,37 @@
           0.6475818431054045,
           0.8724621377569771
         ],
+        "baseline_rate_same_episodes": 0.8
+      },
+      "libero_object": {
+        "successes": 43,
+        "n": 50,
+        "rate": 0.86,
+        "ci95": [
+          0.738135428014719,
+          0.9304925473797714
+        ],
+        "baseline_rate_same_episodes": 0.84
+      },
+      "libero_goal": {
+        "successes": 43,
+        "n": 50,
+        "rate": 0.86,
+        "ci95": [
+          0.738135428014719,
+          0.9304925473797714
+        ],
         "baseline_rate_same_episodes": 0.94
       },
       "libero_10": {
-        "successes": 24,
-        "n": 50,
-        "rate": 0.48,
+        "successes": 3,
+        "n": 5,
+        "rate": 0.6,
         "ci95": [
-          0.3479691239550571,
-          0.6148848774119157
+          0.23071993220883708,
+          0.8823817688407467
         ],
-        "baseline_rate_same_episodes": 0.7
+        "baseline_rate_same_episodes": 0.2
       }
     }
   },
@@ -692,64 +576,64 @@
       }
     }
   },
-  "q_vision4": {
-    "successes": 157,
+  "q_expert4": {
+    "successes": 161,
     "n": 200,
-    "rate": 0.785,
+    "rate": 0.805,
     "ci95": [
-      0.7229757022632792,
-      0.836282074363278
+      0.744558352034882,
+      0.8539455843549424
     ],
     "baseline_rate_same_episodes": 0.82,
     "vs_baseline": {
       "n": 200,
-      "both": 144,
-      "only_a": 20,
+      "both": 148,
+      "only_a": 16,
       "only_b": 13,
       "neither": 23,
-      "p_value": 0.296206368599087
+      "p_value": 0.711071103811264
     },
-    "same_outcome": 167,
-    "same_steps": 34,
-    "chunk_ms_median": 238.09,
+    "same_outcome": 171,
+    "same_steps": 39,
+    "chunk_ms_median": 226.2,
     "suites": {
       "libero_spatial": {
-        "successes": 35,
+        "successes": 37,
         "n": 50,
-        "rate": 0.7,
+        "rate": 0.74,
         "ci95": [
-          0.562493877226366,
-          0.8089661091039063
+          0.6044657801100008,
+          0.8412862034863262
         ],
         "baseline_rate_same_episodes": 0.8
       },
       "libero_object": {
-        "successes": 45,
+        "successes": 47,
         "n": 50,
-        "rate": 0.9,
+        "rate": 0.94,
         "ci95": [
-          0.7863950966521162,
-          0.956524876008429
+          0.8378265662912299,
+          0.9793854036353695
         ],
         "baseline_rate_same_episodes": 0.84
       },
       "libero_goal": {
-        "successes": 44,
+        "successes": 43,
         "n": 50,
-        "rate": 0.88,
+        "rate": 0.86,
         "ci95": [
-          0.7619492111337642,
-          0.9438247628937535
+          0.738135428014719,
+          0.9304925473797714
         ],
         "baseline_rate_same_episodes": 0.94
       },
       "libero_10": {
-        "successes": 33,
+        "successes": 34,
         "n": 50,
-        "rate": 0.66,
+        "rate": 0.68,
         "ci95": [
-          0.5215356854148285,
-          0.7756323036493895
+          0.5418944286372394,
+          0.792419559060006
         ],
         "baseline_rate_same_episodes": 0.7
       }
@@ -818,7 +702,133 @@
       }
     }
   },
-  "q_expert4": {
+  "q_vision4": {
+    "successes": 157,
+    "n": 200,
+    "rate": 0.785,
+    "ci95": [
+      0.7229757022632792,
+      0.836282074363278
+    ],
+    "baseline_rate_same_episodes": 0.82,
+    "vs_baseline": {
+      "n": 200,
+      "both": 144,
+      "only_a": 20,
+      "only_b": 13,
+      "neither": 23,
+      "p_value": 0.296206368599087
+    },
+    "same_outcome": 167,
+    "same_steps": 34,
+    "chunk_ms_median": 238.09,
+    "suites": {
+      "libero_spatial": {
+        "successes": 35,
+        "n": 50,
+        "rate": 0.7,
+        "ci95": [
+          0.562493877226366,
+          0.8089661091039063
+        ],
+        "baseline_rate_same_episodes": 0.8
+      },
+      "libero_object": {
+        "successes": 45,
+        "n": 50,
+        "rate": 0.9,
+        "ci95": [
+          0.7863950966521162,
+          0.956524876008429
+        ],
+        "baseline_rate_same_episodes": 0.84
+      },
+      "libero_goal": {
+        "successes": 44,
+        "n": 50,
+        "rate": 0.88,
+        "ci95": [
+          0.7619492111337642,
+          0.9438247628937535
+        ],
+        "baseline_rate_same_episodes": 0.94
+      },
+      "libero_10": {
+        "successes": 33,
+        "n": 50,
+        "rate": 0.66,
+        "ci95": [
+          0.5215356854148285,
+          0.7756323036493895
+        ],
+        "baseline_rate_same_episodes": 0.7
+      }
+    }
+  },
+  "seed2000": {
+    "successes": 165,
+    "n": 200,
+    "rate": 0.825,
+    "ci95": [
+      0.7663545078991807,
+      0.8713955882539106
+    ],
+    "baseline_rate_same_episodes": 0.82,
+    "vs_baseline": {
+      "n": 200,
+      "both": 152,
+      "only_a": 12,
+      "only_b": 13,
+      "neither": 23,
+      "p_value": 1.0
+    },
+    "same_outcome": 175,
+    "same_steps": 42,
+    "chunk_ms_median": 260.73,
+    "suites": {
+      "libero_spatial": {
+        "successes": 39,
+        "n": 50,
+        "rate": 0.78,
+        "ci95": [
+          0.6475818431054045,
+          0.8724621377569771
+        ],
+        "baseline_rate_same_episodes": 0.8
+      },
+      "libero_object": {
+        "successes": 44,
+        "n": 50,
+        "rate": 0.88,
+        "ci95": [
+          0.7619492111337642,
+          0.9438247628937535
+        ],
+        "baseline_rate_same_episodes": 0.84
+      },
+      "libero_goal": {
+        "successes": 44,
+        "n": 50,
+        "rate": 0.88,
+        "ci95": [
+          0.7619492111337642,
+          0.9438247628937535
+        ],
+        "baseline_rate_same_episodes": 0.94
+      },
+      "libero_10": {
+        "successes": 38,
+        "n": 50,
+        "rate": 0.76,
+        "ci95": [
+          0.6258705062480763,
+          0.8570274759812779
+        ],
+        "baseline_rate_same_episodes": 0.7
+      }
+    }
+  },
+  "steps1": {
     "successes": 161,
     "n": 200,
     "rate": 0.805,
@@ -829,15 +839,78 @@
     "baseline_rate_same_episodes": 0.82,
     "vs_baseline": {
       "n": 200,
-      "both": 148,
-      "only_a": 16,
-      "only_b": 13,
-      "neither": 23,
-      "p_value": 0.711071103811264
+      "both": 152,
+      "only_a": 12,
+      "only_b": 9,
+      "neither": 27,
+      "p_value": 0.6636238098144531
     },
-    "same_outcome": 171,
-    "same_steps": 39,
-    "chunk_ms_median": 226.2,
+    "same_outcome": 179,
+    "same_steps": 44,
+    "chunk_ms_median": 61.53,
+    "suites": {
+      "libero_spatial": {
+        "successes": 39,
+        "n": 50,
+        "rate": 0.78,
+        "ci95": [
+          0.6475818431054045,
+          0.8724621377569771
+        ],
+        "baseline_rate_same_episodes": 0.8
+      },
+      "libero_object": {
+        "successes": 40,
+        "n": 50,
+        "rate": 0.8,
+        "ci95": [
+          0.6696262789551477,
+          0.8875637005402612
+        ],
+        "baseline_rate_same_episodes": 0.84
+      },
+      "libero_goal": {
+        "successes": 45,
+        "n": 50,
+        "rate": 0.9,
+        "ci95": [
+          0.7863950966521162,
+          0.956524876008429
+        ],
+        "baseline_rate_same_episodes": 0.94
+      },
+      "libero_10": {
+        "successes": 37,
+        "n": 50,
+        "rate": 0.74,
+        "ci95": [
+          0.6044657801100008,
+          0.8412862034863262
+        ],
+        "baseline_rate_same_episodes": 0.7
+      }
+    }
+  },
+  "steps2": {
+    "successes": 164,
+    "n": 200,
+    "rate": 0.82,
+    "ci95": [
+      0.7608840628376157,
+      0.8670544933746589
+    ],
+    "baseline_rate_same_episodes": 0.82,
+    "vs_baseline": {
+      "n": 200,
+      "both": 153,
+      "only_a": 11,
+      "only_b": 11,
+      "neither": 25,
+      "p_value": 1.0
+    },
+    "same_outcome": 178,
+    "same_steps": 55,
+    "chunk_ms_median": 80.79,
     "suites": {
       "libero_spatial": {
         "successes": 37,
@@ -850,22 +923,85 @@
         "baseline_rate_same_episodes": 0.8
       },
       "libero_object": {
-        "successes": 47,
+        "successes": 44,
         "n": 50,
-        "rate": 0.94,
+        "rate": 0.88,
         "ci95": [
-          0.8378265662912299,
-          0.9793854036353695
+          0.7619492111337642,
+          0.9438247628937535
         ],
         "baseline_rate_same_episodes": 0.84
       },
       "libero_goal": {
-        "successes": 43,
+        "successes": 46,
         "n": 50,
-        "rate": 0.86,
+        "rate": 0.92,
         "ci95": [
-          0.738135428014719,
-          0.9304925473797714
+          0.8116149745493629,
+          0.9684509967442093
+        ],
+        "baseline_rate_same_episodes": 0.94
+      },
+      "libero_10": {
+        "successes": 37,
+        "n": 50,
+        "rate": 0.74,
+        "ci95": [
+          0.6044657801100008,
+          0.8412862034863262
+        ],
+        "baseline_rate_same_episodes": 0.7
+      }
+    }
+  },
+  "steps3": {
+    "successes": 156,
+    "n": 200,
+    "rate": 0.78,
+    "ci95": [
+      0.7176107720803744,
+      0.8318354646053661
+    ],
+    "baseline_rate_same_episodes": 0.82,
+    "vs_baseline": {
+      "n": 200,
+      "both": 151,
+      "only_a": 13,
+      "only_b": 5,
+      "neither": 31,
+      "p_value": 0.09625244140625
+    },
+    "same_outcome": 182,
+    "same_steps": 60,
+    "chunk_ms_median": 100.2,
+    "suites": {
+      "libero_spatial": {
+        "successes": 38,
+        "n": 50,
+        "rate": 0.76,
+        "ci95": [
+          0.6258705062480763,
+          0.8570274759812779
+        ],
+        "baseline_rate_same_episodes": 0.8
+      },
+      "libero_object": {
+        "successes": 39,
+        "n": 50,
+        "rate": 0.78,
+        "ci95": [
+          0.6475818431054045,
+          0.8724621377569771
+        ],
+        "baseline_rate_same_episodes": 0.84
+      },
+      "libero_goal": {
+        "successes": 45,
+        "n": 50,
+        "rate": 0.9,
+        "ci95": [
+          0.7863950966521162,
+          0.956524876008429
         ],
         "baseline_rate_same_episodes": 0.94
       },
@@ -876,6 +1012,69 @@
         "ci95": [
           0.5418944286372394,
           0.792419559060006
+        ],
+        "baseline_rate_same_episodes": 0.7
+      }
+    }
+  },
+  "steps5": {
+    "successes": 166,
+    "n": 200,
+    "rate": 0.83,
+    "ci95": [
+      0.7718399896049648,
+      0.8757216464889435
+    ],
+    "baseline_rate_same_episodes": 0.82,
+    "vs_baseline": {
+      "n": 200,
+      "both": 158,
+      "only_a": 6,
+      "only_b": 8,
+      "neither": 28,
+      "p_value": 0.79052734375
+    },
+    "same_outcome": 186,
+    "same_steps": 57,
+    "chunk_ms_median": 160.48,
+    "suites": {
+      "libero_spatial": {
+        "successes": 40,
+        "n": 50,
+        "rate": 0.8,
+        "ci95": [
+          0.6696262789551477,
+          0.8875637005402612
+        ],
+        "baseline_rate_same_episodes": 0.8
+      },
+      "libero_object": {
+        "successes": 42,
+        "n": 50,
+        "rate": 0.84,
+        "ci95": [
+          0.7148551903823401,
+          0.9166267863791231
+        ],
+        "baseline_rate_same_episodes": 0.84
+      },
+      "libero_goal": {
+        "successes": 48,
+        "n": 50,
+        "rate": 0.96,
+        "ci95": [
+          0.8653966212204534,
+          0.9889613473391734
+        ],
+        "baseline_rate_same_episodes": 0.94
+      },
+      "libero_10": {
+        "successes": 36,
+        "n": 50,
+        "rate": 0.72,
+        "ci95": [
+          0.5833461285401034,
+          0.8252598564231963
         ],
         "baseline_rate_same_episodes": 0.7
       }

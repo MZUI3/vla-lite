@@ -1,7 +1,7 @@
 [project]
 name = "vla-lite"
 version = "0.1.0"
-description = "SmolVLA fine-tuning, profiling and VLA-specific compression on LIBERO"
+description = "Closed-loop study of where a VLA (SmolVLA on LIBERO) spends computation and what can be removed"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
