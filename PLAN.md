@@ -1,6 +1,6 @@
 # vla-lite 연구 계획
 
-> 이 문서는 연구 질문, 방법, 진행 상태를 적는다. 지금까지의 결과는 [README.md](README.md)와 [docs/results.md](docs/results.md)에 있다.
+> 이 문서는 연구 질문, 방법, 진행 상태를 적는다. 지금까지의 결과는 [README.ko.md](README.ko.md)와 [docs/results.md](docs/results.md)에 있다.
 > 각 연구 질문 아래의 인용 블록은 실험을 하면서 덧붙인 관찰 기록이다.
 
 ---

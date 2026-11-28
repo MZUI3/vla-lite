@@ -2,7 +2,8 @@
 
 uv run python scripts/make_figures.py
 
-Reads results/profile/*.json, results/diag/** and results/exp/**, writes docs/figures/*.png.
+Reads results/profile/*.json, results/diag/** and results/exp/**. Writes every figure twice:
+docs/figures/*.png with Korean labels and docs/figures/en/*.png with English labels.
 """
 
 import json
@@ -21,7 +22,15 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from vla_lite.stats import wilson_ci
 
-OUT = ROOT / "docs" / "figures"
+FIGURES = ROOT / "docs" / "figures"
+OUT = FIGURES  # Korean figures; English ones go to FIGURES / "en"
+LANG = "ko"
+
+
+def T(ko: str, en: str) -> str:
+    """The label in the language of the figure set being built."""
+    return en if LANG == "en" else ko
+
 
 SURFACE, INK, INK2, MUTED = "#fcfcfb", "#0b0b0b", "#52514e", "#898781"
 GRID, AXIS, NEUTRAL = "#e1e0d9", "#c3c2b7", "#c3c2b7"
@@ -76,10 +85,10 @@ def _profile_parts(gpu_tag: str) -> tuple[float, list[float]]:
 def latency_breakdown():
     """Where one action-chunk inference spends its time, per GPU (tall segmented bars)."""
     names = [
-        "비전 인코더 (카메라 2대)",
-        "언어 모델 (prefix 1회)",
-        "action expert (denoise 10회)",
-        "기타 (약 1%)",
+        T("비전 인코더 (카메라 2대)", "vision encoder (2 cameras)"),
+        T("언어 모델 (prefix 1회)", "language model (prefix, once)"),
+        T("action expert (denoise 10회)", "action expert (10 denoising steps)"),
+        T("기타 (약 1%)", "other (about 1%)"),
     ]
     colors = [ORANGE, AQUA, BLUE, NEUTRAL]
     rows = [("RTX 3060", *_profile_parts("RTX3060")), ("RTX 5060 Ti", *_profile_parts("RTX5060Ti"))]
@@ -97,7 +106,11 @@ def latency_breakdown():
     ax.text(
         0,
         172,
-        f"두 GPU 모두 추론 지연의 {min(shares):.0%}~{max(shares):.0%}는 action expert의 반복 계산",
+        T(
+            f"두 GPU 모두 추론 지연의 {min(shares):.0%}~{max(shares):.0%}는 action expert의 반복 계산",
+            f"On both GPUs, {min(shares):.0%} to {max(shares):.0%} of inference latency is the "
+            "action expert's iterations",
+        ),
         fontsize=11,
         fontweight="bold",
         color=INK,
@@ -106,7 +119,11 @@ def latency_breakdown():
     ax.text(
         0,
         152,
-        "lerobot/smolvla_libero · 행동 chunk 1회 추론의 단계별 평균 지연 (막대 하나가 100%)",
+        T(
+            "lerobot/smolvla_libero · 행동 chunk 1회 추론의 단계별 평균 지연 (막대 하나가 100%)",
+            "lerobot/smolvla_libero · mean latency per stage of one action-chunk inference "
+            "(each bar is 100%)",
+        ),
         fontsize=8.5,
         color=MUTED,
         va="center",
@@ -176,18 +193,37 @@ def eval_gap():
     a.plot(range(len(err)), err, color=BLUE, linewidth=1.6, solid_capstyle="round")
     a.plot(len(err) - 1, err[-1], "o", color=BLUE, **marker)
     mean = sum(err) / len(err)
-    a.text(len(err) + 0.5, err[-1], f"평균 {mean:.2f}", fontsize=8.5, color=INK, va="center")
+    a.text(
+        len(err) + 0.5,
+        err[-1],
+        T(f"평균 {mean:.2f}", f"mean {mean:.2f}"),
+        fontsize=8.5,
+        color=INK,
+        va="center",
+    )
     a.set_xlim(-1, 59)
     a.set_ylim(0, 0.3)
     a.set_xticks([0, 10, 20, 30, 40, 49])
     a.set_yticks([0, 0.1, 0.2, 0.3])
-    a.set_xlabel("chunk 안의 위치 (스텝)", fontsize=8.5, color=INK2)
-    a.set_ylabel("예측 오차 (행동 표준편차 단위)", fontsize=8.5, color=INK2)
-    a.set_title("오프라인: 예측은 chunk 끝까지 정확하다", **title)
+    a.set_xlabel(
+        T("chunk 안의 위치 (스텝)", "position in the chunk (steps)"), fontsize=8.5, color=INK2
+    )
+    a.set_ylabel(
+        T("예측 오차 (행동 표준편차 단위)", "prediction error (in action std)"),
+        fontsize=8.5,
+        color=INK2,
+    )
+    a.set_title(
+        T("오프라인: 예측은 chunk 끝까지 정확하다", "Offline: accurate to the end of the chunk"),
+        **title,
+    )
     a.text(
         0,
         1.04,
-        f"학습 데이터 관측 {off['overall']['n']}개, 예측한 50스텝과 데모 행동의 차이",
+        T(
+            f"학습 데이터 관측 {off['overall']['n']}개, 예측한 50스텝과 데모 행동의 차이",
+            f"{off['overall']['n']} training observations; predicted 50 steps vs. demonstrated actions",
+        ),
         transform=a.transAxes,
         fontsize=8,
         color=MUTED,
@@ -205,7 +241,13 @@ def eval_gap():
         for x in xs:
             b.plot([x, x], steps[x][suite][1:3], color=color, linewidth=1.2, alpha=0.45)
         b.plot(
-            xs, ys, "-o", color=color, linewidth=1.6, label=f"{name} (작업 3개 × 20회)", **marker
+            xs,
+            ys,
+            "-o",
+            color=color,
+            linewidth=1.6,
+            label=T(f"{name} (작업 3개 × 20회)", f"{name} (3 tasks × 20 episodes)"),
+            **marker,
         )
         b.text(12, ys[1] + 5, f"{ys[1]:.0f}%", fontsize=8.5, color=INK, va="center")
         b.text(52, ys[2], f"{ys[2]:.0f}%", fontsize=8.5, color=INK, va="center")
@@ -213,13 +255,26 @@ def eval_gap():
     b.set_ylim(0, 100)
     b.set_xticks(xs)
     b.set_yticks([0, 25, 50, 75, 100])
-    b.set_xlabel("재관측 없이 실행하는 스텝 수 (n_action_steps)", fontsize=8.5, color=INK2)
-    b.set_ylabel("성공률 (%)", fontsize=8.5, color=INK2)
-    b.set_title("closed-loop: 통째로 실행하면 실패한다", **title)
+    b.set_xlabel(
+        T(
+            "재관측 없이 실행하는 스텝 수 (n_action_steps)",
+            "steps executed before re-observing (n_action_steps)",
+        ),
+        fontsize=8.5,
+        color=INK2,
+    )
+    b.set_ylabel(T("성공률 (%)", "success rate (%)"), fontsize=8.5, color=INK2)
+    b.set_title(
+        T("closed-loop: 통째로 실행하면 실패한다", "Closed loop: executing the whole chunk fails"),
+        **title,
+    )
     b.text(
         0,
         1.04,
-        f"같은 {n_total}개 에피소드에서 실행 길이만 변경. 세로선은 95% 신뢰구간",
+        T(
+            f"같은 {n_total}개 에피소드에서 실행 길이만 변경. 세로선은 95% 신뢰구간",
+            f"Same {n_total} episodes, only the execution length changed. Bars: 95% CI",
+        ),
         transform=b.transAxes,
         fontsize=8,
         color=MUTED,
@@ -294,7 +349,12 @@ def flow_steps():
     """Fewer denoise iterations: latency falls 3x, closed-loop success does not move."""
     counts = [10, 5, 3, 2, 1]
     tags = ["RTX5060Ti", *(f"RTX5060Ti__steps{n}" for n in counts[1:])]
-    names = ["비전 인코더", "언어 모델", "action expert (denoise)", "기타"]
+    names = [
+        T("비전 인코더", "vision encoder"),
+        T("언어 모델", "language model"),
+        "action expert (denoise)",
+        T("기타", "other"),
+    ]
     colors = [ORANGE, AQUA, BLUE, NEUTRAL]
 
     fig, (a, b) = plt.subplots(1, 2, figsize=(9, 3.5), dpi=200)
@@ -321,16 +381,33 @@ def flow_steps():
             )
             x += ms
         a.text(x + 4, y, f"{medians[-1]:.0f}ms", fontsize=8.5, color=INK, va="center")
-    a.set_yticks(ys, [f"{n}회" for n in counts])
+    a.set_yticks(ys, [T(f"{n}회", f"{n}") for n in counts])
     a.set_xlim(0, 235)
     a.set_ylim(-0.6, len(counts) - 0.4)
     a.set_xticks([0, 50, 100, 150, 200])
     a.set_xlabel(
-        "chunk 1회 추론 지연 (ms). 세로선 간격 50ms가 제어 1스텝", fontsize=8.5, color=INK2
+        T(
+            "chunk 1회 추론 지연 (ms). 세로선 간격 50ms가 제어 1스텝",
+            "one chunk inference (ms). Grid interval 50 ms = one control step",
+        ),
+        fontsize=8.5,
+        color=INK2,
     )
-    a.set_ylabel("denoise 반복 횟수", fontsize=8.5, color=INK2)
-    a.set_title(f"지연: {medians[0]:.0f}ms가 {medians[-1]:.0f}ms로 줄어든다", **TITLE)
-    _subtitle(a, "RTX 5060 Ti · 단계별 평균. 막대 끝 숫자는 전체 지연의 중앙값")
+    a.set_ylabel(T("denoise 반복 횟수", "denoising steps"), fontsize=8.5, color=INK2)
+    a.set_title(
+        T(
+            f"지연: {medians[0]:.0f}ms가 {medians[-1]:.0f}ms로 줄어든다",
+            f"Latency: {medians[0]:.0f} ms down to {medians[-1]:.0f} ms",
+        ),
+        **TITLE,
+    )
+    _subtitle(
+        a,
+        T(
+            "RTX 5060 Ti · 단계별 평균. 막대 끝 숫자는 전체 지연의 중앙값",
+            "RTX 5060 Ti · mean per stage. Number at the bar end: median total latency",
+        ),
+    )
     _vertical_grid(a)
     a.legend(loc="lower right", handlelength=1.0, handleheight=0.9, **LEGEND)
 
@@ -344,12 +421,18 @@ def flow_steps():
         b.text(xs[i] + dx, rates[i][0] + 9, f"{rates[i][0]:.1f}%", fontsize=8.5, color=INK, ha=ha)
     b.set_xlim(-0.4, len(counts) - 0.6)
     b.set_ylim(0, 100)
-    b.set_xticks(xs, [f"{n}회" for n in counts])
+    b.set_xticks(xs, [T(f"{n}회", f"{n}") for n in counts])
     b.set_yticks([0, 25, 50, 75, 100])
-    b.set_xlabel("denoise 반복 횟수", fontsize=8.5, color=INK2)
-    b.set_ylabel("성공률 (%)", fontsize=8.5, color=INK2)
-    b.set_title("성공률: 1회까지 줄여도 유지된다", **TITLE)
-    _subtitle(b, f"같은 {rates[0][3]}개 에피소드. 세로선은 95% 신뢰구간, 가로선은 10회(기준선)")
+    b.set_xlabel(T("denoise 반복 횟수", "denoising steps"), fontsize=8.5, color=INK2)
+    b.set_ylabel(T("성공률 (%)", "success rate (%)"), fontsize=8.5, color=INK2)
+    b.set_title(T("성공률: 1회까지 줄여도 유지된다", "Success rate: holds down to 1 step"), **TITLE)
+    _subtitle(
+        b,
+        T(
+            f"같은 {rates[0][3]}개 에피소드. 세로선은 95% 신뢰구간, 가로선은 10회(기준선)",
+            f"Same {rates[0][3]} episodes. Bars: 95% CI. Horizontal line: 10 steps (baseline)",
+        ),
+    )
     style_axes(b)
 
     fig.savefig(OUT / "flow_steps.png")
@@ -369,9 +452,15 @@ def delay():
     _ci_series(a, xs, rates, BLUE)
     for i in (0, 2, 3):
         a.text(xs[i] + 12, rates[i][0] + 8, f"{rates[i][0]:.1f}%", fontsize=8.5, color=INK)
-    a.set_title("지연이 길수록 성공률이 떨어진다", **TITLE)
+    a.set_title(
+        T("지연이 길수록 성공률이 떨어진다", "Success rate falls as latency grows"), **TITLE
+    )
     _subtitle(
-        a, f"같은 {rates[0][3]}개 에피소드. 세로선은 95% 신뢰구간. 괄호는 그 지연이 나오는 GPU"
+        a,
+        T(
+            f"같은 {rates[0][3]}개 에피소드. 세로선은 95% 신뢰구간. 괄호는 그 지연이 나오는 GPU",
+            f"Same {rates[0][3]} episodes. Bars: 95% CI. In brackets: the GPU with that latency",
+        ),
     )
 
     groups = [
@@ -380,10 +469,18 @@ def delay():
     ]
     for suites, name, color in groups:
         rs = _conditions([name for _, name in conds], suites)
-        _ci_series(b, xs, rs, color, label=f"{name} ({rs[0][3]}개)")
+        _ci_series(
+            b, xs, rs, color, label=T(f"{name} ({rs[0][3]}개)", f"{name} ({rs[0][3]} episodes)")
+        )
         b.text(xs[-1] + 14, rs[-1][0], f"{rs[-1][0]:.0f}%", fontsize=8.5, color=INK, va="center")
-    b.set_title("긴 작업이 더 많이 잃는다", **TITLE)
-    _subtitle(b, "suite별. Long은 한 에피소드에서 두 가지 일을 이어서 하는 작업")
+    b.set_title(T("긴 작업이 더 많이 잃는다", "Long tasks lose more"), **TITLE)
+    _subtitle(
+        b,
+        T(
+            "suite별. Long은 한 에피소드에서 두 가지 일을 이어서 하는 작업",
+            "By suite. A Long task chains two subtasks in one episode",
+        ),
+    )
     b.legend(loc="lower left", handlelength=1.6, **LEGEND)
 
     for ax in (a, b):
@@ -391,8 +488,8 @@ def delay():
         ax.set_ylim(0, 100)
         ax.set_xticks(xs, ticks)
         ax.set_yticks([0, 25, 50, 75, 100])
-        ax.set_xlabel("주입한 추론 지연", fontsize=8.5, color=INK2)
-        ax.set_ylabel("성공률 (%)", fontsize=8.5, color=INK2)
+        ax.set_xlabel(T("주입한 추론 지연", "injected inference latency"), fontsize=8.5, color=INK2)
+        ax.set_ylabel(T("성공률 (%)", "success rate (%)"), fontsize=8.5, color=INK2)
         style_axes(ax)
 
     fig.savefig(OUT / "delay.png")
@@ -402,11 +499,11 @@ def delay():
 def quantization():
     """Per-component weight quantization: offline chunk error next to closed-loop success."""
     rows = [
-        ("원본", None, ""),
-        ("전체 8비트", "q_all8", "__q_all8"),
-        ("action expert 4비트", "q_expert4", "__q_expert4"),
-        ("비전 인코더 4비트", "q_vision4", "__q_vision4"),
-        ("언어 모델 4비트", "q_lm4", "__q_lm4"),
+        (T("원본", "original"), None, ""),
+        (T("전체 8비트", "all, 8-bit"), "q_all8", "__q_all8"),
+        (T("action expert 4비트", "action expert, 4-bit"), "q_expert4", "__q_expert4"),
+        (T("비전 인코더 4비트", "vision encoder, 4-bit"), "q_vision4", "__q_vision4"),
+        (T("언어 모델 4비트", "language model, 4-bit"), "q_lm4", "__q_lm4"),
     ]
     ys = list(range(len(rows)))[::-1]
 
@@ -426,9 +523,25 @@ def quantization():
     a.set_yticks(ys, [name for name, _, _ in rows])
     a.set_xlim(0, 0.3)
     a.set_xticks([0, 0.1, 0.2, 0.3])
-    a.set_xlabel("오프라인 예측 오차 (행동 표준편차 단위)", fontsize=8.5, color=INK2)
-    a.set_title("오프라인: 비전과 언어 모델이 함께 나빠진다", **TITLE)
-    _subtitle(a, f"학습 데이터 관측 {errs[0][1]}개, 예측 chunk와 데모 행동의 차이")
+    a.set_xlabel(
+        T("오프라인 예측 오차 (행동 표준편차 단위)", "offline prediction error (in action std)"),
+        fontsize=8.5,
+        color=INK2,
+    )
+    a.set_title(
+        T(
+            "오프라인: 비전과 언어 모델이 함께 나빠진다",
+            "Offline: vision and language model both worsen",
+        ),
+        **TITLE,
+    )
+    _subtitle(
+        a,
+        T(
+            f"학습 데이터 관측 {errs[0][1]}개, 예측 chunk와 데모 행동의 차이",
+            f"{errs[0][1]} training observations; predicted chunk vs. demonstrated actions",
+        ),
+    )
 
     rates = _conditions([name for _, name, _ in rows])
     b.axvline(rates[0][0], color=AXIS, linewidth=1.0)
@@ -439,9 +552,20 @@ def quantization():
     b.set_yticks(ys, [""] * len(rows))
     b.set_xlim(0, 100)
     b.set_xticks([0, 25, 50, 75, 100])
-    b.set_xlabel("closed-loop 성공률 (%)", fontsize=8.5, color=INK2)
-    b.set_title("closed-loop: 언어 모델만 무너진다", **TITLE)
-    _subtitle(b, f"같은 {rates[0][3]}개 에피소드. 가로선은 95% 신뢰구간, 세로선은 원본")
+    b.set_xlabel(
+        T("closed-loop 성공률 (%)", "closed-loop success rate (%)"), fontsize=8.5, color=INK2
+    )
+    b.set_title(
+        T("closed-loop: 언어 모델만 무너진다", "Closed loop: only the language model collapses"),
+        **TITLE,
+    )
+    _subtitle(
+        b,
+        T(
+            f"같은 {rates[0][3]}개 에피소드. 가로선은 95% 신뢰구간, 세로선은 원본",
+            f"Same {rates[0][3]} episodes. Bars: 95% CI. Vertical line: original",
+        ),
+    )
 
     for ax in (a, b):
         ax.set_ylim(-0.6, len(rows) - 0.3)
@@ -457,8 +581,8 @@ def overview():
     total, (vision, lm, denoise, _) = _profile_parts("RTX5060Ti")
     rows = [
         ("action expert", denoise, "q_expert4", BLUE),
-        ("비전 인코더", vision, "q_vision4", ORANGE),
-        ("언어 모델", lm, "q_lm4", AQUA),
+        (T("비전 인코더", "vision encoder"), vision, "q_vision4", ORANGE),
+        (T("언어 모델", "language model"), lm, "q_lm4", AQUA),
     ]
     ys = list(range(len(rows)))[::-1]
     base, *rates = _conditions([None, *(cond for _, _, cond, _ in rows)])
@@ -472,13 +596,33 @@ def overview():
         a.text(100 * ms / total + 1.5, y, f"{ms / total:.0%}", fontsize=8.5, color=INK, va="center")
     a.set_yticks(ys, [name for name, _, _, _ in rows])
     a.set_xlim(0, 100)
-    a.set_xlabel("chunk 1회 추론 지연에서의 비중 (%)", fontsize=8.5, color=INK2)
-    a.set_title("비용: 지연의 대부분은 action expert", **TITLE)
-    _subtitle(a, f"RTX 5060 Ti, 전체 {total:.0f}ms. 나머지 약 1%는 기타")
+    a.set_xlabel(
+        T("chunk 1회 추론 지연에서의 비중 (%)", "share of one chunk inference (%)"),
+        fontsize=8.5,
+        color=INK2,
+    )
+    a.set_title(
+        T("비용: 지연의 대부분은 action expert", "Cost: most of the latency is the action expert"),
+        **TITLE,
+    )
+    _subtitle(
+        a,
+        T(
+            f"RTX 5060 Ti, 전체 {total:.0f}ms. 나머지 약 1%는 기타",
+            f"RTX 5060 Ti, {total:.0f} ms in total. The remaining 1% is other",
+        ),
+    )
 
     # right: closed-loop success with that component's weights at 4 bits
     b.axvline(base[0], color=AXIS, linewidth=1.0)
-    b.text(base[0] + 1.5, ys[0] + 0.42, f"원본 {base[0]:.1f}%", fontsize=8, color=MUTED)
+    b.text(
+        base[0] - 1.5,
+        ys[0] + 0.42,
+        T(f"원본 {base[0]:.1f}%", f"original {base[0]:.1f}%"),
+        fontsize=8,
+        color=MUTED,
+        ha="right",
+    )
     for y, (_, _, _, color), (rate, lo, hi, _) in zip(ys, rows, rates, strict=True):
         b.plot([lo, hi], [y, y], color=color, linewidth=1.2, alpha=0.45)
         b.plot(rate, y, "o", color=color, **MARKER)
@@ -486,10 +630,23 @@ def overview():
     b.set_yticks(ys, [""] * len(rows))
     b.set_xlim(0, 100)
     b.set_xlabel(
-        "그 구성요소의 가중치만 4비트일 때 closed-loop 성공률 (%)", fontsize=8.5, color=INK2
+        T(
+            "그 구성요소의 가중치만 4비트일 때 closed-loop 성공률 (%)",
+            "closed-loop success rate with only that component at 4-bit weights (%)",
+        ),
+        fontsize=8.5,
+        color=INK2,
     )
-    b.set_title("민감도: 무너지는 것은 언어 모델", **TITLE)
-    _subtitle(b, f"같은 {base[3]}개 에피소드. 가로선은 95% 신뢰구간, 세로선은 원본")
+    b.set_title(
+        T("민감도: 무너지는 것은 언어 모델", "Sensitivity: the language model collapses"), **TITLE
+    )
+    _subtitle(
+        b,
+        T(
+            f"같은 {base[3]}개 에피소드. 가로선은 95% 신뢰구간, 세로선은 원본",
+            f"Same {base[3]} episodes. Bars: 95% CI. Vertical line: original",
+        ),
+    )
 
     for ax in (a, b):
         ax.set_ylim(-0.6, len(rows) - 0.3)
@@ -502,11 +659,12 @@ def overview():
 
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
-    overview()
-    latency_breakdown()
-    eval_gap()
-    flow_steps()
-    delay()
-    quantization()
-    print(f"saved {sorted(p.name for p in OUT.glob('*.png'))} to {OUT.relative_to(ROOT)}")
+    for LANG, OUT in (("ko", FIGURES), ("en", FIGURES / "en")):
+        OUT.mkdir(parents=True, exist_ok=True)
+        overview()
+        latency_breakdown()
+        eval_gap()
+        flow_steps()
+        delay()
+        quantization()
+        print(f"saved {sorted(p.name for p in OUT.glob('*.png'))} to {OUT.relative_to(ROOT)}")
